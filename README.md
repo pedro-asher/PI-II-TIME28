@@ -1,10 +1,14 @@
 # Sistema de Acompanhamento de Demandas de Desenvolvimento
 
 ## Time
-PI - II - TIME 30
+PI - II - TIME 28
 
 ## Integrantes
 - Pedro Asher Cavalheri e Silva
+- Breno Rogeri Miquelino
+- João Vitor Iha
+- Thiago Volponi Cosmo
+- Bruno Duarte Locatelli
 
 ## Informações acadêmicas
 - **Curso:** Engenharia de Software
