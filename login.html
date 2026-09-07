@@ -1,0 +1,90 @@
+<!-- Autor: Thiago V Cosmo -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar | DevTrack — Sistema de Acompanhamento de Demandas</title>
+
+  <!-- Folha base do time (tokens + componentes) seguida da folha da tela -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+  <!-- Conteúdo principal da página: apenas o formulário de autenticação -->
+  <main class="pagina-login">
+    <section class="cartao login__cartao" aria-labelledby="titulo-login">
+
+      <!-- Logotipo textual + título da tela -->
+      <header class="login__marca">
+        <p class="login__logo">
+          <span class="login__logo-sigla">DT</span>
+          <span>DevTrack</span>
+        </p>
+        <h1 id="titulo-login" class="login__subtitulo">
+          Acesse sua conta para acompanhar as demandas
+        </h1>
+      </header>
+
+      <!-- Área reservada para erro de credenciais.
+           Fica no HTML e é ocultada por [hidden] (css/base.css).
+           O backend deverá remover o atributo hidden e preencher o texto. -->
+      <div class="alerta-erro" id="erro-credenciais" role="alert" hidden>
+        <span aria-hidden="true">&#9888;</span>
+        <span>E-mail ou senha inválidos. Verifique os dados e tente novamente.</span>
+      </div>
+
+      <!-- Formulário: validação 100% nativa do HTML, sem JavaScript.
+           action="#" apenas para permitir o teste do submit no navegador. -->
+      <form class="login__formulario" action="#" method="post">
+        <fieldset class="login__campos">
+          <legend class="apenas-leitor-tela">Dados de acesso</legend>
+
+          <!-- Campo de e-mail: label associado por for/id e validação por type -->
+          <div class="campo">
+            <label for="email">E-mail institucional</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="nome@puccampinas.edu.br"
+              autocomplete="username"
+              required
+              aria-describedby="erro-credenciais">
+          </div>
+
+          <!-- Campo de senha: minlength garante tamanho mínimo sem script -->
+          <div class="campo">
+            <label for="senha">Senha</label>
+            <input
+              type="password"
+              id="senha"
+              name="senha"
+              placeholder="Digite sua senha"
+              autocomplete="current-password"
+              minlength="8"
+              required
+              aria-describedby="erro-credenciais">
+          </div>
+        </fieldset>
+
+        <!-- Link somente visual nesta etapa (sem tela de recuperação ainda) -->
+        <p class="login__acoes-secundarias">
+          <a href="#">Esqueci minha senha</a>
+        </p>
+
+        <!-- Botão de envio: o perfil de acesso é resolvido no backend -->
+        <button type="submit" class="botao botao--primario botao--bloco">
+          Entrar
+        </button>
+      </form>
+    </section>
+
+    <!-- Rodapé de identificação acadêmica -->
+    <footer class="login__rodape">
+      <p>PI-II-TIME 28 &bull; Engenharia de Software</p>
+      <p>Projeto Integrador II &bull; 2026/2 &bull; PUC-Campinas</p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,265 @@
+/* Autor: Thiago V Cosmo */
+/* css/base.css — Padrão visual compartilhado do time (PI-II)
+   Todas as demais telas (Dashboard, Listagem, Cadastro/Edição, Detalhes)
+   devem importar este arquivo ANTES da folha específica da tela. */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+/* ============================================================
+   1. DESIGN TOKENS — alterar cores/espaços SOMENTE aqui
+   ============================================================ */
+:root {
+  /* Cores de superfície (dark técnico) */
+  --cor-fundo: #0f1115;
+  --cor-superficie: #171a21;
+  --cor-superficie-alta: #1e222b;
+  --cor-borda: #262b36;
+
+  /* Cores de texto */
+  --cor-texto: #e8eaed;        /* 15.7:1 sobre --cor-fundo */
+  --cor-texto-suave: #a0a6b0;  /*  7.8:1 sobre --cor-fundo */
+
+  /* Acento vermelho */
+  --cor-acento: #d62839;       /* fundo de botão + texto branco = 4.98:1 */
+  --cor-acento-hover: #b81f2e;
+  --cor-acento-claro: #ff6b6b; /* links e foco sobre fundo escuro = 6.8:1 */
+
+  /* Estados */
+  --cor-erro-fundo: #2a1418;
+  --cor-erro-borda: #7a2029;
+  --cor-erro-texto: #ff9a9a;
+
+  /* Tipografia */
+  --fonte-base: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --texto-xs: 0.75rem;
+  --texto-sm: 0.875rem;
+  --texto-md: 1rem;
+  --texto-lg: 1.25rem;
+  --texto-xl: 1.75rem;
+
+  /* Espaçamentos (escala de 4px) */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-5: 1.5rem;
+  --esp-6: 2rem;
+  --esp-7: 3rem;
+
+  /* Raios de borda */
+  --raio-sm: 4px;
+  --raio-md: 8px;
+  --raio-lg: 12px;
+
+  /* Sombra e foco */
+  --sombra-card: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --foco-anel: 2px solid var(--cor-acento-claro);
+  --foco-offset: 2px;
+
+  /* Layout */
+  --largura-max: 1200px;
+  --transicao: 150ms ease-in-out;
+}
+
+/* ============================================================
+   2. RESET ENXUTO
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  /* Impede zoom de fonte indesejado em iOS ao rotacionar a tela */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: var(--fonte-base);
+  font-size: var(--texto-md);
+  line-height: 1.5;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* ============================================================
+   3. TIPOGRAFIA
+   ============================================================ */
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+h1 { font-size: var(--texto-xl); }
+h2 { font-size: var(--texto-lg); }
+h3 { font-size: var(--texto-md); }
+
+a {
+  color: var(--cor-acento-claro);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ============================================================
+   4. FOCO VISÍVEL — acessibilidade (aplica a TODOS os interativos)
+   ============================================================ */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: var(--foco-anel);
+  outline-offset: var(--foco-offset);
+}
+
+/* ============================================================
+   5. FORMULÁRIOS
+   ============================================================ */
+fieldset {
+  border: 0; /* usamos fieldset por semântica, sem a moldura padrão */
+}
+
+.campo {
+  /* Empilha label + input com espaçamento uniforme */
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.campo > label {
+  font-size: var(--texto-sm);
+  font-weight: 500;
+  color: var(--cor-texto-suave);
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+select,
+textarea {
+  width: 100%;
+  padding: var(--esp-3);
+  background-color: var(--cor-superficie-alta);
+  color: var(--cor-texto);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-sm);
+  font-family: inherit;
+  font-size: var(--texto-md);
+  transition: border-color var(--transicao);
+}
+
+input::placeholder {
+  color: #6f7784; /* propositalmente discreto: nunca carrega informação essencial */
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: #39404e;
+}
+
+/* ============================================================
+   6. BOTÕES
+   ============================================================ */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  padding: var(--esp-3) var(--esp-5);
+  border: 1px solid transparent;
+  border-radius: var(--raio-sm);
+  font-family: inherit;
+  font-size: var(--texto-md);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transicao), border-color var(--transicao);
+}
+
+.botao--primario {
+  background-color: var(--cor-acento);
+  color: #ffffff;
+}
+
+.botao--primario:hover {
+  background-color: var(--cor-acento-hover);
+}
+
+.botao--secundario {
+  background-color: transparent;
+  color: var(--cor-texto);
+  border-color: var(--cor-borda);
+}
+
+.botao--secundario:hover {
+  border-color: var(--cor-acento-claro);
+}
+
+.botao--bloco {
+  width: 100%;
+}
+
+/* ============================================================
+   7. UTILITÁRIOS REUTILIZÁVEIS
+   ============================================================ */
+
+/* Card padrão do sistema (usado em todas as telas) */
+.cartao {
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-lg);
+  box-shadow: var(--sombra-card);
+}
+
+/* Área de mensagem de erro — fica no HTML e some via [hidden].
+   O backend deverá apenas remover o atributo hidden para exibi-la. */
+.alerta-erro {
+  display: flex;
+  gap: var(--esp-2);
+  padding: var(--esp-3);
+  background-color: var(--cor-erro-fundo);
+  border: 1px solid var(--cor-erro-borda);
+  border-left-width: 4px;
+  border-radius: var(--raio-sm);
+  color: var(--cor-erro-texto);
+  font-size: var(--texto-sm);
+}
+
+/* Garante que [hidden] funcione mesmo em elementos com display definido */
+[hidden] {
+  display: none !important;
+}
+
+/* Texto visível apenas para leitores de tela */
+.apenas-leitor-tela {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Respeita quem prefere menos animação */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
