@@ -1,0 +1,338 @@
+/* Autor: Bruno Duarte Locatelli */
+/* css/dashboard.css - estilos da tela de Dashboard.
+   As cores, fontes e espaçamentos vêm das variáveis do base.css.
+   Segue o mesmo padrão de cabeçalho/área principal usado em
+   css/listagem-demandas.css para manter as telas consistentes. */
+
+/* ===== Cabeçalho ===== */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--esp-4) var(--esp-6);
+  background-color: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+header nav {
+  display: flex;
+  gap: var(--esp-5);
+}
+
+/* Indica a tela atual no menu sem depender só da cor (aria-current + sublinhado) */
+header nav a[aria-current="page"] {
+  color: var(--cor-texto);
+  border-bottom: 2px solid var(--cor-acento);
+  padding-bottom: var(--esp-1);
+  text-decoration: none;
+}
+
+/* ===== Área principal ===== */
+main {
+  max-width: var(--largura-max);
+  margin: 0 auto;
+  padding: var(--esp-6) var(--esp-4);
+}
+
+.dashboard__cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-5);
+}
+
+.dashboard__cabecalho h1 {
+  margin-bottom: var(--esp-2);
+}
+
+.dashboard__subtitulo {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.dashboard__atualizado {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-xs);
+}
+
+/* ===== Botões ===== */
+button {
+  background-color: var(--cor-acento);
+  color: #ffffff;
+  border: none;
+  padding: var(--esp-3) var(--esp-5);
+  border-radius: var(--raio-sm);
+  font-family: var(--fonte-base);
+  font-size: var(--texto-sm);
+  cursor: pointer;
+  transition: var(--transicao);
+}
+
+button:hover {
+  background-color: var(--cor-acento-hover);
+}
+
+/* ============================================================
+   INDICADORES (KPIs)
+   ============================================================ */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--esp-4);
+  margin-bottom: var(--esp-6);
+}
+
+.kpi {
+  padding: var(--esp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.kpi__rotulo {
+  font-size: var(--texto-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--cor-texto-suave);
+}
+
+.kpi__valor {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.kpi__nota {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+/* Destaque visual para o indicador de demandas atrasadas.
+   A cor reforça a urgência, mas o rótulo e o texto já deixam
+   o estado claro por escrito (não depende só da cor). */
+.kpi--atencao {
+  border-color: var(--cor-erro-borda);
+}
+
+.kpi--atencao .kpi__valor {
+  color: var(--cor-erro-texto);
+}
+
+/* ============================================================
+   GRÁFICOS (barras em HTML/CSS, sem JavaScript)
+   ============================================================ */
+.secao-titulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--esp-4);
+}
+
+.secao-titulo p {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-xs);
+}
+
+.graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--esp-4);
+  margin-bottom: var(--esp-6);
+}
+
+.grafico {
+  padding: var(--esp-5);
+}
+
+.grafico h2 {
+  margin-bottom: var(--esp-4);
+}
+
+.grafico__linha {
+  display: grid;
+  grid-template-columns: 160px 1fr 40px;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-2) 0;
+}
+
+.grafico__rotulo {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+  line-height: 1.2;
+}
+
+.grafico__valor {
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Trilho da barra: fundo neutro para nunca depender só da cor de
+   preenchimento — o comprimento é o dado, a cor é reforço. */
+.barra {
+  position: relative;
+  height: 10px;
+  background-color: var(--cor-superficie-alta);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-sm);
+  overflow: hidden;
+}
+
+.barra__preenchimento {
+  position: absolute;
+  inset: 0;
+  width: 0;
+  border-radius: var(--raio-sm);
+}
+
+/* Prioridade — mesma escala "quente" usada nas etiquetas da Listagem */
+.barra__preenchimento.critica { background-color: #ff9a9a; }
+.barra__preenchimento.alta { background-color: #ffc89a; }
+.barra__preenchimento.media { background-color: #f0e79a; }
+.barra__preenchimento.baixa { background-color: #b0b8cc; }
+
+/* Status — mesma família de cores usada nas etiquetas da Listagem */
+.barra__preenchimento.aberta { background-color: #9ac4ff; }
+.barra__preenchimento.andamento { background-color: #8fe0e0; }
+.barra__preenchimento.revisao { background-color: #c9b3ff; }
+.barra__preenchimento.concluida { background-color: #8fe0b8; }
+.barra__preenchimento.cancelada { background-color: #a0a6b0; }
+
+/* Séries neutras (projeto / responsável) — usam o acento do time */
+.barra__preenchimento.neutra { background-color: var(--cor-acento-claro); }
+
+/* ============================================================
+   PAINÉIS (próximos prazos + atividade recente)
+   ============================================================ */
+.paineis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--esp-4);
+}
+
+.painel {
+  padding: var(--esp-5);
+}
+
+.painel h2 {
+  margin-bottom: var(--esp-4);
+}
+
+.lista-prazos {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+}
+
+.prazo-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-2);
+  padding: var(--esp-3);
+  background-color: var(--cor-superficie-alta);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+}
+
+.prazo-item__titulo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+
+.prazo-item__titulo a {
+  font-size: var(--texto-sm);
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.prazo-item__meta {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+}
+
+.prazo-item__tags {
+  display: flex;
+  gap: var(--esp-2);
+  align-items: center;
+}
+
+.prazo-item__prazo {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  white-space: nowrap;
+}
+
+.prazo-item--atrasada .prazo-item__prazo {
+  color: var(--cor-erro-texto);
+  font-weight: 600;
+}
+
+/* Etiquetas — mesmas classes/cores da tela de Listagem de Demandas */
+.tag {
+  display: inline-block;
+  padding: var(--esp-1) var(--esp-3);
+  border-radius: var(--raio-sm);
+  font-size: var(--texto-xs);
+  white-space: nowrap;
+}
+
+.critica { background-color: #7a2029; color: #ff9a9a; }
+.alta { background-color: #7a4a20; color: #ffc89a; }
+.media { background-color: #6b6320; color: #f0e79a; }
+.baixa { background-color: #33384a; color: #b0b8cc; }
+
+.aberta { background-color: #1f3a5a; color: #9ac4ff; }
+.andamento { background-color: #1f4a4a; color: #8fe0e0; }
+.revisao { background-color: #4a3a6b; color: #c9b3ff; }
+.concluida { background-color: #1f4a35; color: #8fe0b8; }
+.cancelada { background-color: #3a3f4a; color: #a0a6b0; }
+
+/* Atividade recente */
+.linha-do-tempo {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.linha-do-tempo li {
+  display: grid;
+  grid-template-columns: 8px 1fr;
+  gap: var(--esp-3);
+}
+
+.linha-do-tempo__marcador {
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background-color: var(--cor-acento-claro);
+}
+
+.linha-do-tempo__texto {
+  font-size: var(--texto-sm);
+}
+
+.linha-do-tempo__texto strong {
+  font-weight: 600;
+}
+
+.linha-do-tempo__quando {
+  display: block;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  margin-top: var(--esp-1);
+}
+
+@media (max-width: 640px) {
+  .grafico__linha {
+    grid-template-columns: 110px 1fr 32px;
+  }
+}
