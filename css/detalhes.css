@@ -1,0 +1,81 @@
+/* Autor: João / PI-II-TIME 28 */
+/* css/detalhes.css — Estilos específicos da tela de Detalhes da Demanda. */
+
+.pagina-detalhes {
+  min-height: 100vh;
+}
+
+/* Cartão principal limitando largura máxima */
+.detalhes__cartao {
+  width: 100%;
+  max-width: 850px;
+}
+
+/* Identificador e título */
+.detalhes__id {
+  font-size: var(--texto-sm, 0.875rem);
+  color: var(--cor-texto-suave, #6c757d);
+  font-weight: 700;
+}
+
+.detalhes__titulo {
+  font-size: var(--texto-lg, 1.25rem);
+  color: var(--cor-texto, #ffffff);
+}
+
+/* Badge de Status mantendo as cores escuras customizadas */
+.detalhes__badge--andamento {
+  background-color: #2b2311 !important;
+  color: #ffc107 !important;
+  border: 1px solid #4d3a08;
+  font-size: var(--texto-xs, 0.75rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+/* Metadados */
+.detalhes__item strong {
+  font-size: var(--texto-sm, 0.875rem);
+  color: var(--cor-texto-suave, #a0aec0);
+  font-weight: 500;
+}
+
+.detalhes__item span {
+  font-size: var(--texto-md, 1rem);
+  color: var(--cor-texto, #ffffff);
+  font-weight: 600;
+}
+
+/* Bloco de Descrição com destaque lateral */
+.detalhes__descricao {
+  background-color: var(--cor-superficie-alta, #1a202c);
+  border-left: 4px solid var(--cor-acento, #0d6efd);
+}
+
+.detalhes__descricao h2 {
+  font-size: var(--texto-sm, 0.875rem);
+  color: var(--cor-texto-suave, #a0aec0);
+  letter-spacing: 0.05em;
+}
+
+.detalhes__descricao p {
+  color: var(--cor-texto, #e2e8f0);
+  line-height: 1.6;
+}
+
+/* Responsividade móvel (ajustada para acompanhar os breakpoints do Bootstrap) */
+@media (max-width: 576px) {
+  .detalhes__cabecalho {
+    flex-direction: column-reverse;
+  }
+  
+  .detalhes__acoes {
+    flex-direction: column;
+  }
+  
+  .detalhes__acoes .btn {
+    width: 100%;
+  }
+}
