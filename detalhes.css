@@ -1,129 +1,72 @@
 /* Autor: João / PI-II-TIME 28 */
-/* css/detalhes.css — Estilos específicos da tela de Detalhes da Demanda.
-   Usa os tokens e componentes definidos em css/base.css. */
+/* css/detalhes.css — Estilos específicos da tela de Detalhes da Demanda. */
 
 .pagina-detalhes {
   min-height: 100vh;
-  padding: var(--esp-6) var(--esp-4);
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
 }
 
-/* Cartão principal seguindo o padrão de largura e superfícies do base.css[cite: 4] */
+/* Cartão principal limitando largura máxima */
 .detalhes__cartao {
   width: 100%;
   max-width: 850px;
-  padding: var(--esp-6) clamp(var(--esp-4), 5vw, var(--esp-6));
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-6);
 }
 
-/* Cabeçalho da Demanda */
-.detalhes__cabecalho {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--esp-4);
-  border-bottom: 1px solid var(--cor-borda);
-  padding-bottom: var(--esp-5);
-}
-
-.detalhes__titulo-area {
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-1);
-}
-
+/* Identificador e título */
 .detalhes__id {
-  font-size: var(--texto-sm);
-  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm, 0.875rem);
+  color: var(--cor-texto-suave, #6c757d);
   font-weight: 700;
 }
 
 .detalhes__titulo {
-  font-size: var(--texto-lg);
-  color: var(--cor-texto);
+  font-size: var(--texto-lg, 1.25rem);
+  color: var(--cor-texto, #ffffff);
 }
 
-/* Badge de Status alinhado ao tema escuro */
-.detalhes__badge {
-  padding: var(--esp-1) var(--esp-3);
-  border-radius: 20px;
-  font-size: var(--texto-xs);
+/* Badge de Status mantendo as cores escuras customizadas */
+.detalhes__badge--andamento {
+  background-color: #2b2311 !important;
+  color: #ffc107 !important;
+  border: 1px solid #4d3a08;
+  font-size: var(--texto-xs, 0.75rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   white-space: nowrap;
 }
 
-.detalhes__badge--andamento {
-  background-color: #2b2311;
-  color: #ffc107;
-  border: 1px solid #4d3a08;
-}
-
-/* Grid de Metadados */
-.detalhes__metadados {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: var(--esp-4);
-}
-
-.detalhes__item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-1);
-}
-
+/* Metadados */
 .detalhes__item strong {
-  font-size: var(--texto-sm);
-  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm, 0.875rem);
+  color: var(--cor-texto-suave, #a0aec0);
   font-weight: 500;
 }
 
 .detalhes__item span {
-  font-size: var(--texto-md);
-  color: var(--cor-texto);
+  font-size: var(--texto-md, 1rem);
+  color: var(--cor-texto, #ffffff);
   font-weight: 600;
 }
 
-/* Bloco de Descrição */
+/* Bloco de Descrição com destaque lateral */
 .detalhes__descricao {
-  background-color: var(--cor-superficie-alta);
-  padding: var(--esp-5);
-  border-radius: var(--raio-md);
-  border-left: 4px solid var(--cor-acento);
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-2);
+  background-color: var(--cor-superficie-alta, #1a202c);
+  border-left: 4px solid var(--cor-acento, #0d6efd);
 }
 
 .detalhes__descricao h2 {
-  font-size: var(--texto-sm);
-  color: var(--cor-texto-suave);
-  text-transform: uppercase;
+  font-size: var(--texto-sm, 0.875rem);
+  color: var(--cor-texto-suave, #a0aec0);
   letter-spacing: 0.05em;
 }
 
 .detalhes__descricao p {
-  color: var(--cor-texto);
+  color: var(--cor-texto, #e2e8f0);
   line-height: 1.6;
 }
 
-/* Rodapé de Ações */
-.detalhes__acoes {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: var(--esp-3);
-  border-top: 1px solid var(--cor-borda);
-  padding-top: var(--esp-5);
-}
-
-/* Responsividade para Dispositivos Móveis */
-@media (max-width: 600px) {
+/* Responsividade móvel (ajustada para acompanhar os breakpoints do Bootstrap) */
+@media (max-width: 576px) {
   .detalhes__cabecalho {
     flex-direction: column-reverse;
   }
@@ -132,7 +75,7 @@
     flex-direction: column;
   }
   
-  .detalhes__acoes .botao {
+  .detalhes__acoes .btn {
     width: 100%;
   }
 }
