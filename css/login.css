@@ -1,0 +1,105 @@
+/* Autor: Thiago V Cosmo */
+/* css/login.css — Regras específicas da tela de Login.
+   Depende de css/base.css (tokens, reset, botões e inputs). */
+
+/* Centraliza o cartão vertical e horizontalmente usando Flexbox.
+   Nenhum position:absolute é usado para estruturar o layout. */
+.pagina-login {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--esp-5);
+  padding: var(--esp-5) var(--esp-4);
+}
+
+/* Cartão do formulário: fluido no mobile, limitado no desktop (até 1440px) */
+.login__cartao {
+  width: 100%;
+  max-width: 420px;
+  padding: var(--esp-6) clamp(var(--esp-4), 5vw, var(--esp-6));
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+
+/* Cabeçalho com o logotipo textual do sistema */
+.login__marca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-1);
+  text-align: center;
+}
+
+/* Logotipo textual: sigla em bloco vermelho + nome do sistema */
+.login__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  font-size: var(--texto-xl);
+  letter-spacing: -0.02em;
+}
+
+.login__logo-sigla {
+  background-color: var(--cor-acento);
+  color: #ffffff;
+  padding: var(--esp-1) var(--esp-2);
+  border-radius: var(--raio-sm);
+  font-size: var(--texto-lg);
+  font-weight: 700;
+}
+
+.login__subtitulo {
+  font-size: var(--texto-sm);
+  font-weight: 400; /* neutraliza o peso 700 herdado da regra h1 da base */
+  color: var(--cor-texto-suave);
+}
+
+/* O <form> precisa ser flex: o reset zera as margens, então sem gap aqui
+   o link "Esqueci minha senha" fica colado no input e no botão. */
+.login__formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+
+/* Campos empilhados com espaçamento consistente */
+.login__campos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+/* Linha do link "Esqueci minha senha", alinhado à direita */
+.login__acoes-secundarias {
+  display: flex;
+  justify-content: flex-end;
+  font-size: var(--texto-sm);
+}
+
+.login__rodape {
+  text-align: center;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  line-height: 1.6;
+}
+
+/* Telas muito estreitas (320px): reduz respiro interno do cartão */
+@media (max-width: 360px) {
+  .login__cartao {
+    padding: var(--esp-5) var(--esp-4);
+  }
+
+  .login__logo {
+    font-size: var(--texto-lg);
+  }
+}
+
+/* A partir de tablets, o cartão ganha um pouco mais de respiro vertical */
+@media (min-width: 768px) {
+  .login__cartao {
+    padding: var(--esp-7) var(--esp-6);
+  }
+}
