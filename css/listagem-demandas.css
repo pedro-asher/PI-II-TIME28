@@ -1,0 +1,144 @@
+/* Autor: Pedro Asher Cavalheri e Silva */
+/* css/listagem-demandas.css - estilos da tela de Listagem de Demandas.
+   As cores, fontes e espaçamentos vêm das variáveis do base.css. */
+
+/* ===== Cabeçalho ===== */
+/* flex coloca o nome do sistema e o menu na mesma linha,
+   e o space-between empurra um para cada extremidade */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--esp-4) var(--esp-6);
+  background-color: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+header nav {
+  display: flex;
+  gap: var(--esp-5);
+}
+
+/* ===== Área principal ===== */
+/* margin auto centraliza o conteúdo na tela */
+main {
+  max-width: var(--largura-max);
+  margin: 0 auto;
+  padding: var(--esp-6) var(--esp-4);
+}
+
+main h1 {
+  margin-bottom: var(--esp-4);
+}
+
+/* ===== Botões ===== */
+button {
+  background-color: var(--cor-acento);
+  color: #ffffff;
+  border: none;
+  padding: var(--esp-3) var(--esp-5);
+  border-radius: var(--raio-sm);
+  font-family: var(--fonte-base);
+  font-size: var(--texto-sm);
+  cursor: pointer;
+  transition: var(--transicao);
+}
+
+button:hover {
+  background-color: var(--cor-acento-hover);
+}
+
+/* ===== Filtros ===== */
+/* grid com auto-fit: os campos se reorganizam sozinhos
+   conforme a largura da tela */
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--esp-4);
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-md);
+  padding: var(--esp-5);
+  margin: var(--esp-5) 0;
+}
+
+.filtros label {
+  display: block;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  margin-bottom: var(--esp-2);
+}
+
+.filtros input,
+.filtros select {
+  width: 100%;
+  padding: var(--esp-3);
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-sm);
+  font-family: var(--fonte-base);
+  font-size: var(--texto-sm);
+}
+
+/* alinha os botões Filtrar e Limpar com a base dos campos */
+.filtros div:last-child {
+  display: flex;
+  gap: var(--esp-3);
+  align-items: flex-end;
+}
+
+/* ===== Tabela ===== */
+/* border-collapse junta as bordas das células em uma só linha */
+.tabela-demandas {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--cor-superficie);
+  border-radius: var(--raio-md);
+  overflow: hidden;
+  font-size: var(--texto-sm);
+}
+
+.tabela-demandas th {
+  background-color: var(--cor-superficie-alta);
+  text-align: left;
+  padding: var(--esp-4);
+  font-size: var(--texto-xs);
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+.tabela-demandas td {
+  padding: var(--esp-4);
+  border-top: 1px solid var(--cor-borda);
+}
+
+/* destaca a linha sob o cursor, ajudando a leitura */
+.tabela-demandas tbody tr:hover {
+  background-color: var(--cor-superficie-alta);
+}
+
+/* ===== Etiquetas de prioridade e status ===== */
+/* a classe .tag define o formato; as classes seguintes
+   definem a cor de cada valor */
+.tag {
+  display: inline-block;
+  padding: var(--esp-1) var(--esp-3);
+  border-radius: var(--raio-sm);
+  font-size: var(--texto-xs);
+  white-space: nowrap;
+}
+
+/* ===== Cores das etiquetas ===== */
+/* Prioridade usa escala quente: quanto mais urgente, mais quente a cor */
+.critica   { background-color: #7a2029; color: #ff9a9a; }
+.alta      { background-color: #7a4a20; color: #ffc89a; }
+.media     { background-color: #6b6320; color: #f0e79a; }
+.baixa     { background-color: #33384a; color: #b0b8cc; }
+
+/* Status usa outra família de cores, para não confundir com prioridade */
+.aberta    { background-color: #1f3a5a; color: #9ac4ff; }
+.andamento { background-color: #1f4a4a; color: #8fe0e0; }
+.revisao   { background-color: #4a3a6b; color: #c9b3ff; }
+.concluida { background-color: #1f4a35; color: #8fe0b8; }
+.cancelada { background-color: #3a3f4a; color: #a0a6b0; }

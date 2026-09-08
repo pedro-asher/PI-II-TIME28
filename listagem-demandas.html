@@ -1,0 +1,188 @@
+<!-- Autor: Pedro Asher Cavalheri e Silva -->
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listagem de Demandas</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/listagem-demandas.css">
+</head>
+<body>
+  <header>
+    <h2>Sistema de Acompanhamento de Demandas</h2>
+    <nav>
+      <a href="#">Dashboard</a>
+      <a href="#">Demandas</a>
+      <a href="#">Sair</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Listagem de Demandas</h1>
+    <button>Nova Demanda</button>
+
+    <section class="filtros">
+      <div>
+        <label for="busca">Buscar</label>
+        <input type="text" id="busca" placeholder="Buscar por título ou descrição">
+      </div>
+
+      <div>
+        <label for="status">Status</label>
+        <select id="status">
+          <option>Todos</option>
+          <option>Aberta</option>
+          <option>Em andamento</option>
+          <option>Em revisão</option>
+          <option>Concluída</option>
+          <option>Cancelada</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="prioridade">Prioridade</label>
+        <select id="prioridade">
+          <option>Todas</option>
+          <option>Crítica</option>
+          <option>Alta</option>
+          <option>Média</option>
+          <option>Baixa</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="tipo">Tipo</label>
+        <select id="tipo">
+          <option>Todos</option>
+          <option>Tarefa</option>
+          <option>Defeito</option>
+          <option>Melhoria</option>
+          <option>Documentação</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="projeto">Projeto</label>
+        <select id="projeto">
+          <option>Todos</option>
+          <option>Portal do Colaborador</option>
+          <option>Controle de Clientes</option>
+          <option>CRM Vendas</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="responsavel">Responsável</label>
+        <select id="responsavel">
+          <option>Todos</option>
+          <option>Lucas Ferreira</option>
+          <option>Mariana Alves</option>
+          <option>Rafael Martins</option>
+          <option>Camila Rodrigues</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="ordenar">Ordenar por</label>
+        <select id="ordenar">
+          <option>Prioridade</option>
+          <option>Data de criação</option>
+          <option>Prazo de finalização</option>
+          <option>Status</option>
+        </select>
+      </div>
+
+      <div>
+        <button>Filtrar</button>
+        <button>Limpar</button>
+      </div>
+    </section>
+
+    <table class="tabela-demandas">
+      <thead>
+        <tr>
+          <th>Título</th>
+          <th>Tipo</th>
+          <th>Prioridade</th>
+          <th>Status</th>
+          <th>Projeto</th>
+          <th>Responsável</th>
+          <th>Data de criação</th>
+          <th>Prazo</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Corrigir falha no login</td>
+          <td>Defeito</td>
+          <td><span class="tag critica">Crítica</span></td>
+          <td><span class="tag aberta">Aberta</span></td>
+          <td>Portal do Colaborador</td>
+          <td>Lucas Ferreira</td>
+          <td>01/09/2026</td>
+          <td>12/09/2026</td>
+          <td><a href="#">Ver</a></td>
+        </tr>
+        <tr>
+          <td>Criar tela de cadastro</td>
+          <td>Tarefa</td>
+          <td><span class="tag alta">Alta</span></td>
+          <td><span class="tag andamento">Em andamento</span></td>
+          <td>Controle de Clientes</td>
+          <td>Mariana Alves</td>
+          <td>28/08/2026</td>
+          <td>15/09/2026</td>
+          <td><a href="#">Ver</a></td>
+        </tr>
+        <tr>
+          <td>Otimizar carregamento da página inicial</td>
+          <td>Melhoria</td>
+          <td><span class="tag media">Média</span></td>
+          <td><span class="tag revisao">Em revisão</span></td>
+          <td>CRM Vendas</td>
+          <td>Rafael Martins</td>
+          <td>25/08/2026</td>
+          <td>18/09/2026</td>
+          <td><a href="#">Ver</a></td>
+        </tr>
+        <tr>
+          <td>Documentar API de usuários</td>
+          <td>Documentação</td>
+          <td><span class="tag baixa">Baixa</span></td>
+          <td><span class="tag aberta">Aberta</span></td>
+          <td>Controle de Clientes</td>
+          <td><em>Não atribuído</em></td>
+          <td>02/09/2026</td>
+          <td>30/09/2026</td>
+          <td><a href="#">Ver</a></td>
+        </tr>
+        <tr>
+          <td>Ajustar validação de formulário</td>
+          <td>Melhoria</td>
+          <td><span class="tag alta">Alta</span></td>
+          <td><span class="tag concluida">Concluída</span></td>
+          <td>CRM Vendas</td>
+          <td>Camila Rodrigues</td>
+          <td>20/08/2026</td>
+          <td>05/09/2026</td>
+          <td><a href="#">Ver</a></td>
+        </tr>
+        <tr>
+          <td>Criar filtro por projeto</td>
+          <td>Tarefa</td>
+          <td><span class="tag baixa">Baixa</span></td>
+          <td><span class="tag cancelada">Cancelada</span></td>
+          <td>Portal do Colaborador</td>
+          <td>Lucas Ferreira</td>
+          <td>18/08/2026</td>
+          <td>10/09/2026</td>
+          <td><a href="#">Ver</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>
