@@ -1,0 +1,143 @@
+<!-- Autor: Breno Rogeri Miquelino -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nova Demanda | DevTrack — Sistema de Acompanhamento de Demandas</title>
+
+  <!-- Folha base do time (tokens + componentes) seguida da folha da tela -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/cadastro.css">
+</head>
+<body>
+  <!-- Conteúdo principal da página: formulário de cadastro de demandas -->
+  <main class="pagina-cadastro">
+    <section class="cartao cadastro__cartao" aria-labelledby="titulo-cadastro">
+
+      <!-- Cabeçalho com título e descrição -->
+      <header class="cadastro__cabecalho">
+        <h1 id="titulo-cadastro" class="cadastro__titulo">
+          Criar Nova Demanda
+        </h1>
+        <p class="cadastro__descricao">
+          Registre uma nova demanda no sistema e acompanhe seu progresso
+        </p>
+      </header>
+
+      <!-- Área reservada para mensagens de sucesso/erro -->
+      <div class="alerta-sucesso" id="msg-sucesso" role="alert" hidden>
+        <span aria-hidden="true">✓</span>
+        <span>Demanda criada com sucesso!</span>
+      </div>
+
+      <div class="alerta-erro" id="msg-erro" role="alert" hidden>
+        <span aria-hidden="true">⚠</span>
+        <span id="texto-erro">Erro ao criar a demanda. Verifique os dados e tente novamente.</span>
+      </div>
+
+      <!-- Formulário: validação HTML5 nativa -->
+      <form class="cadastro__formulario" action="#" method="post">
+        <fieldset class="cadastro__campos">
+          <legend class="apenas-leitor-tela">Dados da demanda</legend>
+
+          <!-- Campo: Título da demanda -->
+          <div class="campo">
+            <label for="titulo">Título da Demanda</label>
+            <input
+              type="text"
+              id="titulo"
+              name="titulo"
+              placeholder="Ex: Corrigir erro no dashboard"
+              maxlength="100"
+              required
+              aria-required="true"
+            />
+            <span class="campo__dica">Máximo 100 caracteres</span>
+          </div>
+
+          <!-- Campo: Descrição -->
+          <div class="campo campo--textarea">
+            <label for="descricao">Descrição</label>
+            <textarea
+              id="descricao"
+              name="descricao"
+              placeholder="Descreva detalhadamente a demanda, contexto, requisitos, etc."
+              rows="5"
+              maxlength="500"
+              required
+              aria-required="true"
+            ></textarea>
+            <span class="campo__dica">Máximo 500 caracteres</span>
+          </div>
+
+          <!-- Linha com dois campos lado a lado (em telas maiores) -->
+          <div class="cadastro__linha-dupla">
+            <!-- Campo: Tipo de demanda -->
+            <div class="campo">
+              <label for="tipo">Tipo de Demanda</label>
+              <select
+                id="tipo"
+                name="tipo"
+                required
+                aria-required="true"
+              >
+                <option value="">— Selecione um tipo —</option>
+                <option value="tarefa">Tarefa</option>
+                <option value="defeito">Defeito</option>
+                <option value="melhoria">Melhoria</option>
+                <option value="documentacao">Documentação</option>
+              </select>
+            </div>
+
+            <!-- Campo: Prioridade -->
+            <div class="campo">
+              <label for="prioridade">Prioridade</label>
+              <select
+                id="prioridade"
+                name="prioridade"
+                required
+                aria-required="true"
+              >
+                <option value="">— Selecione a prioridade —</option>
+                <option value="critica">Crítica</option>
+                <option value="alta">Alta</option>
+                <option value="media">Média</option>
+                <option value="baixa">Baixa</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Campo: Prazo de finalização -->
+          <div class="campo">
+            <label for="prazo">Prazo de Finalização</label>
+            <input
+              type="date"
+              id="prazo"
+              name="prazo"
+              required
+              aria-required="true"
+            />
+            <span class="campo__dica">Data esperada para conclusão</span>
+          </div>
+        </fieldset>
+
+        <!-- Ações do formulário -->
+        <div class="cadastro__acoes">
+          <button type="reset" class="btn btn--secundario">
+            Limpar Formulário
+          </button>
+          <button type="submit" class="btn btn--primario">
+            Criar Demanda
+          </button>
+        </div>
+      </form>
+
+      <!-- Rodapé com link de volta -->
+      <footer class="cadastro__rodape">
+        <a href="index.html" class="link-voltar">← Voltar para listagem</a>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>

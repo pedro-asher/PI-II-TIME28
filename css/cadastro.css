@@ -1,0 +1,304 @@
+/* Autor: Breno Rogeri Miquelino */
+/* css/cadastro.css — Estilos específicos para a tela de cadastro de demandas */
+
+/* ============================================================
+   1. LAYOUT E ESTRUTURA DA PÁGINA
+   ============================================================ */
+
+.pagina-cadastro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background-color: var(--cor-fundo);
+  padding: var(--esp-4);
+}
+
+.cadastro__cartao {
+  width: 100%;
+  max-width: 600px;
+  background-color: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  padding: var(--esp-6);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================================
+   2. CABEÇALHO DO FORMULÁRIO
+   ============================================================ */
+
+.cadastro__cabecalho {
+  margin-bottom: var(--esp-6);
+  text-align: center;
+}
+
+.cadastro__titulo {
+  font-size: var(--texto-lg);
+  font-weight: 700;
+  color: var(--cor-texto);
+  margin: 0 0 var(--esp-2) 0;
+}
+
+.cadastro__descricao {
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
+  margin: 0;
+}
+
+/* ============================================================
+   3. CAMPOS DO FORMULÁRIO
+   ============================================================ */
+
+.cadastro__campos {
+  border: none;
+  padding: 0;
+  margin: 0 0 var(--esp-6) 0;
+}
+
+.campo {
+  margin-bottom: var(--esp-5);
+}
+
+.campo label {
+  display: block;
+  margin-bottom: var(--esp-2);
+  font-size: var(--texto-md);
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.campo input[type="text"],
+.campo input[type="date"],
+.campo select,
+.campo textarea {
+  width: 100%;
+  padding: var(--esp-3) var(--esp-4);
+  font-size: var(--texto-md);
+  font-family: var(--fonte-base);
+  background-color: var(--cor-superficie-alta);
+  border: 1px solid var(--cor-borda);
+  border-radius: 6px;
+  color: var(--cor-texto);
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.campo input[type="text"]:focus,
+.campo input[type="date"]:focus,
+.campo select:focus,
+.campo textarea:focus {
+  outline: none;
+  border-color: var(--cor-acento);
+  box-shadow: 0 0 0 3px rgba(214, 40, 57, 0.1);
+  background-color: var(--cor-superficie-alta);
+}
+
+.campo input::placeholder,
+.campo textarea::placeholder {
+  color: var(--cor-texto-suave);
+}
+
+.campo select option {
+  background-color: var(--cor-superficie);
+  color: var(--cor-texto);
+  padding: var(--esp-3) var(--esp-4);
+}
+
+/* Textarea com ajustes específicos */
+.campo--textarea textarea {
+  resize: vertical;
+  min-height: 120px;
+  font-weight: 400;
+}
+
+/* Dica de ajuda sob os campos */
+.campo__dica {
+  display: block;
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-suave);
+  margin-top: var(--esp-2);
+}
+
+/* ============================================================
+   4. LAYOUT RESPONSIVO — LINHA DUPLA
+   ============================================================ */
+
+.cadastro__linha-dupla {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--esp-5);
+}
+
+/* Em telas pequeninhas, volta para coluna única */
+@media (max-width: 600px) {
+  .cadastro__linha-dupla {
+    grid-template-columns: 1fr;
+    gap: var(--esp-5);
+  }
+}
+
+/* ============================================================
+   5. MENSAGENS DE ALERTA
+   ============================================================ */
+
+.alerta-sucesso,
+.alerta-erro {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  padding: var(--esp-4) var(--esp-5);
+  margin-bottom: var(--esp-5);
+  border-radius: 6px;
+  font-size: var(--texto-sm);
+  font-weight: 500;
+}
+
+.alerta-sucesso {
+  background-color: rgba(76, 175, 80, 0.1);
+  border: 1px solid rgba(76, 175, 80, 0.3);
+  color: #4caf50;
+}
+
+.alerta-erro {
+  background-color: var(--cor-erro-fundo);
+  border: 1px solid var(--cor-erro-borda);
+  color: var(--cor-erro-texto);
+}
+
+.alerta-sucesso span:first-child,
+.alerta-erro span:first-child {
+  font-weight: 700;
+  font-size: var(--texto-lg);
+}
+
+/* ============================================================
+   6. BOTÕES
+   ============================================================ */
+
+.cadastro__acoes {
+  display: flex;
+  gap: var(--esp-4);
+  justify-content: flex-end;
+  margin-bottom: var(--esp-5);
+}
+
+.btn {
+  padding: var(--esp-3) var(--esp-5);
+  font-size: var(--texto-md);
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: var(--fonte-base);
+}
+
+.btn--primario {
+  background-color: var(--cor-acento);
+  color: #ffffff;
+}
+
+.btn--primario:hover {
+  background-color: var(--cor-acento-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(214, 40, 57, 0.3);
+}
+
+.btn--primario:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(214, 40, 57, 0.2);
+}
+
+.btn--primario:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn--secundario {
+  background-color: transparent;
+  color: var(--cor-texto);
+  border: 1px solid var(--cor-borda);
+}
+
+.btn--secundario:hover {
+  background-color: var(--cor-superficie-alta);
+  border-color: var(--cor-acento-claro);
+  color: var(--cor-acento-claro);
+}
+
+.btn--secundario:active {
+  background-color: var(--cor-superficie);
+}
+
+/* Layout responsivo dos botões */
+@media (max-width: 600px) {
+  .cadastro__acoes {
+    flex-direction: column-reverse;
+  }
+
+  .btn {
+    width: 100%;
+  }
+}
+
+/* ============================================================
+   7. RODAPÉ
+   ============================================================ */
+
+.cadastro__rodape {
+  text-align: center;
+  padding-top: var(--esp-5);
+  border-top: 1px solid var(--cor-borda);
+}
+
+.link-voltar {
+  font-size: var(--texto-sm);
+  color: var(--cor-acento-claro);
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.link-voltar:hover {
+  color: var(--cor-acento);
+  text-decoration: underline;
+}
+
+/* ============================================================
+   8. ACESSIBILIDADE
+   ============================================================ */
+
+.apenas-leitor-tela {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* ============================================================
+   9. RESPONSIVIDADE GERAL
+   ============================================================ */
+
+@media (max-width: 600px) {
+  .pagina-cadastro {
+    padding: var(--esp-3);
+  }
+
+  .cadastro__cartao {
+    padding: var(--esp-4);
+  }
+
+  .cadastro__titulo {
+    font-size: var(--texto-lg);
+  }
+
+  .cadastro__cabecalho {
+    margin-bottom: var(--esp-5);
+  }
+}
