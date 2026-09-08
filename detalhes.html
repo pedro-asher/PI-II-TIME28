@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalhes da Demanda | DevTrack — Sistema de Acompanhamento de Demandas</title>
+
+  <!-- Folha base do time (tokens + componentes) seguida da folha específica da tela[cite: 4] -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/detalhes.css">
+</head>
+<body>
+
+  <!-- Conteúdo principal da página: centralizado em formato de cartão -->
+  <main class="pagina-detalhes">
+    <!-- Usamos a classe .cartao do base.css para herdar o fundo escuro, borda e sombra[cite: 4] -->
+    <section class="cartao detalhes__cartao" aria-labelledby="titulo-demanda">
+
+      <!-- Cabeçalho da demanda: ID, Título e Badge de Status -->
+      <header class="detalhes__cabecalho">
+        <div class="detalhes__titulo-area">
+          <span class="detalhes__id">#1042</span>
+          <h1 id="titulo-demanda" class="detalhes__titulo">Ajuste no banco de dados de clientes</h1>
+        </div>
+        <span class="detalhes__badge detalhes__badge--andamento">Em Andamento</span>
+      </header>
+
+      <!-- Grade de metadados com as informações resumidas da demanda -->
+      <div class="detalhes__metadados">
+        <div class="detalhes__item">
+          <strong>Solicitante</strong>
+          <span>Maria Silva</span>
+        </div>
+        <div class="detalhes__item">
+          <strong>Responsável</strong>
+          <span>João</span>
+        </div>
+        <div class="detalhes__item">
+          <strong>Prioridade</strong>
+          <span>Alta</span>
+        </div>
+        <div class="detalhes__item">
+          <strong>Abertura</strong>
+          <span>05/09/2026</span>
+        </div>
+        <div class="detalhes__item">
+          <strong>Prazo</strong>
+          <span>10/09/2026</span>
+        </div>
+      </div>
+
+      <!-- Bloco de descrição detalhada do problema -->
+      <div class="detalhes__descricao">
+        <h2>Descrição</h2>
+        <p>O cliente relatou que os endereços cadastrados na última semana não estão salvando o CEP corretamente. É necessário revisar a validação do formulário e ajustar a tabela no banco de dados.</p>
+      </div>
+
+      <!-- Ações da página utilizando os botões padronizados do base.css[cite: 4] -->
+      <footer class="detalhes__acoes">
+        <button type="button" class="botao botao--secundario">Voltar</button>
+        <button type="button" class="botao botao--secundario">Editar</button>
+        <button type="button" class="botao botao--primario">Marcar como Concluída</button>
+      </footer>
+
+    </section>
+  </main>
+
+</body>
+</html>
