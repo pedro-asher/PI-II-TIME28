@@ -4,11 +4,11 @@
 PI - II - TIME 28
 
 ## Integrantes
-- Pedro Asher Cavalheri e Silva
+- Bruno Duarte Locatelli
 - Breno Rogeri Miquelino
 - João Vitor Iha
+- Pedro Asher Cavalheri e Silva
 - Thiago Volponi Cosmo
-- Bruno Duarte Locatelli
 
 ## Informações acadêmicas
 - **Curso:** Engenharia de Software
