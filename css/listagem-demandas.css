@@ -142,3 +142,12 @@ button:hover {
 .revisao   { background-color: #4a3a6b; color: #c9b3ff; }
 .concluida { background-color: #1f4a35; color: #8fe0b8; }
 .cancelada { background-color: #3a3f4a; color: #a0a6b0; }
+
+/* ===== Mensagem de erro da busca ===== */
+/* Nasce vazia e só aparece quando o JavaScript escreve algo nela */
+#erro-busca {
+  display: block;
+  margin-top: var(--esp-2);
+  font-size: var(--texto-xs);
+  color: var(--cor-acento-claro);
+}
