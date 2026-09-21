@@ -79,3 +79,103 @@
     width: 100%;
   }
 }
+
+/* ============================================================
+   Reunião 3 — badges de todos os status (trocados pelo js/detalhes.js)
+   ============================================================ */
+.detalhes__badge {
+  font-size: var(--texto-xs, 0.75rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.detalhes__badge--em-andamento { background-color: #2b2311 !important; color: #ffc107 !important; border-color: #4d3a08; }
+.detalhes__badge--aberta       { background-color: #10233a !important; color: #6cb4ff !important; border-color: #1d4470; }
+.detalhes__badge--em-revisao   { background-color: #24163a !important; color: #c49bff !important; border-color: #45296e; }
+.detalhes__badge--concluida    { background-color: #10291a !important; color: #5fd68a !important; border-color: #1e5233; }
+.detalhes__badge--cancelada    { background-color: #262a31 !important; color: #a0a6b0 !important; border-color: #3a404b; }
+
+/* ============================================================
+   Reunião 3 — formulário "Registrar atualização" e histórico
+   ============================================================ */
+.detalhes__atualizacao {
+  background-color: var(--cor-superficie-alta, #1e222b);
+  border: 1px solid var(--cor-borda, #262b36);
+}
+
+.detalhes__atualizacao h2,
+.detalhes__atualizacao h3 {
+  font-size: var(--texto-sm, 0.875rem);
+  color: var(--cor-texto-suave, #a0a6b0);
+  letter-spacing: 0.05em;
+}
+
+/* Campos dentro do bloco usam o fundo da superfície para contrastar */
+.detalhes__formulario input,
+.detalhes__formulario select,
+.detalhes__formulario textarea {
+  background-color: var(--cor-superficie, #171a21);
+}
+
+.campo__dica {
+  font-size: var(--texto-xs, 0.75rem);
+  color: var(--cor-texto-suave, #a0a6b0);
+}
+
+/* Mensagem de erro abaixo do campo (vazia = não ocupa espaço) */
+.campo__erro {
+  font-size: var(--texto-xs, 0.75rem);
+  color: var(--cor-erro-texto, #ff9a9a);
+}
+
+.campo__erro:empty {
+  display: none;
+}
+
+/* Borda vermelha no campo inválido */
+.campo--invalido,
+.campo--invalido:hover {
+  border-color: var(--cor-erro-borda, #7a2029) !important;
+  box-shadow: 0 0 0 1px var(--cor-erro-borda, #7a2029);
+}
+
+/* Alerta de sucesso no mesmo formato do .alerta-erro do base.css */
+.alerta-sucesso {
+  display: flex;
+  gap: var(--esp-2, 0.5rem);
+  padding: var(--esp-3, 0.75rem);
+  background-color: #10291a;
+  border: 1px solid #1e5233;
+  border-left-width: 4px;
+  border-radius: var(--raio-sm, 4px);
+  color: #8fe3ad;
+  font-size: var(--texto-sm, 0.875rem);
+}
+
+/* Histórico de atualizações */
+.detalhes__historico {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2, 0.5rem);
+}
+
+.detalhes__historico-item {
+  padding: var(--esp-3, 0.75rem);
+  border-left: 3px solid var(--cor-acento, #d62839);
+  background-color: var(--cor-superficie, #171a21);
+  border-radius: var(--raio-sm, 4px);
+}
+
+.detalhes__historico-item strong {
+  display: block;
+  font-size: var(--texto-sm, 0.875rem);
+  color: var(--cor-texto-suave, #a0a6b0);
+}
+
+.detalhes__historico-vazio {
+  font-size: var(--texto-sm, 0.875rem);
+  color: var(--cor-texto-suave, #a0a6b0);
+}
