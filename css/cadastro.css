@@ -120,6 +120,29 @@
   margin-top: var(--esp-2);
 }
 
+/* Mensagem de erro exibida diretamente abaixo do campo */
+.campo__erro {
+  display: block;
+  margin-top: var(--esp-2);
+  font-size: var(--texto-xs);
+  color: var(--cor-erro-texto);
+}
+
+.campo__erro:empty {
+  display: none;
+}
+
+/* Borda vermelha no campo inválido */
+.campo input.campo--invalido,
+.campo select.campo--invalido,
+.campo textarea.campo--invalido,
+.campo input.campo--invalido:focus,
+.campo select.campo--invalido:focus,
+.campo textarea.campo--invalido:focus {
+  border-color: var(--cor-erro-borda);
+  box-shadow: 0 0 0 1px var(--cor-erro-borda);
+}
+
 /* ============================================================
    4. LAYOUT RESPONSIVO — LINHA DUPLA
    ============================================================ */
