@@ -30,6 +30,18 @@
 </div>
 <p class="dashboard__atualizado">Atualizado em 08/09/2026</p>
 </div>
+<section class="cartao filtro-periodo" aria-label="Filtro de período">
+  <div class="filtro-periodo__campo">
+    <label for="periodo-de">De</label>
+    <input type="date" id="periodo-de">
+  </div>
+  <div class="filtro-periodo__campo">
+    <label for="periodo-ate">Até</label>
+    <input type="date" id="periodo-ate">
+  </div>
+  <button id="botao-filtrar-periodo">Filtrar</button>
+  <span id="erro-periodo" class="filtro-periodo__erro" role="alert"></span>
+</section>
 
 <!-- ===== Indicadores (KPIs) ===== -->
 <section class="kpis" aria-label="Indicadores gerais">
@@ -294,5 +306,6 @@ O sistema cancelou <em>"Atualizar biblioteca de ícones"</em> por inatividade
 </section>
 
 </main>
+<script src="../js/dashboard.js"></script>
 </body>
 </html>
