@@ -336,3 +336,22 @@ button:hover {
     grid-template-columns: 110px 1fr 32px;
   }
 }
+.filtro-periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--esp-4);
+  padding: var(--esp-5);
+  margin-bottom: var(--esp-5);
+}
+
+.filtro-periodo__campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+}
+
+.filtro-periodo__erro {
+  color: var(--cor-erro-texto);
+  font-size: var(--texto-xs);
+}
