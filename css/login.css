@@ -103,3 +103,46 @@
     padding: var(--esp-7) var(--esp-6);
   }
 }
+
+/* ==========================================================================
+   Estados visuais da validação em JavaScript (Reunião 3, item 2.1)
+   Complementa as regras de layout acima e depende dos tokens do css/base.css.
+   ========================================================================== */
+
+/* Mensagem de erro exibida abaixo de cada campo. O <span> já vem declarado
+   vazio no html/login.html, dentro da própria div.campo (que o base.css
+   define como flex-column com gap); js/login.js só escreve o texto.
+   O min-height reserva a linha desde o carregamento da página: sem ele, a
+   mensagem de erro empurraria o campo seguinte e o botão Entrar para baixo
+   exatamente no momento do primeiro clique. */
+.campo__erro {
+  min-height: 1.15rem;
+  color: var(--cor-erro-texto);
+  font-size: var(--texto-xs);
+  line-height: 1.15rem;
+}
+
+/* Input reprovado na validação: mesma paleta de erro já usada no .alerta-erro. */
+.campo input[aria-invalid="true"] {
+  border-color: var(--cor-erro-borda);
+  background-color: var(--cor-erro-fundo);
+}
+
+/* Retorno do caso válido, no mesmo formato do .alerta-erro do base.css.
+   Este elemento é criado por js/login.js e alternado pelo atributo hidden,
+   que o base.css já resolve com [hidden] { display: none !important; }. */
+.alerta-sucesso {
+  --cor-ok-fundo: #122318;
+  --cor-ok-borda: #1f7a45;
+  --cor-ok-texto: #7ee2a8;
+
+  display: flex;
+  gap: var(--esp-2);
+  padding: var(--esp-3);
+  background-color: var(--cor-ok-fundo);
+  border: 1px solid var(--cor-ok-borda);
+  border-left-width: 4px;
+  border-radius: var(--raio-sm);
+  color: var(--cor-ok-texto);
+  font-size: var(--texto-sm);
+}
