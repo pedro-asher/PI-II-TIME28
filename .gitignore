@@ -1,0 +1,24 @@
+# ==========================================================================
+# Autor: Thiago V Cosmo
+# .gitignore do repositório PI-II-TIME28
+# Evita subir dependências e arquivos gerados. Sem isso, um "git add ."
+# dentro de backend/ mandaria a node_modules inteira para o repositório.
+# ==========================================================================
+
+# Dependências e build do backend Node
+node_modules/
+dist/
+
+# Variáveis de ambiente (nunca versionar; use o README como referência)
+.env
+.env.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Arquivos de sistema operacional e de editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
