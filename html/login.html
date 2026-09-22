@@ -51,6 +51,11 @@
               autocomplete="username"
               required
               aria-describedby="erro-credenciais">
+            <!-- Linha da mensagem de erro do campo. Fica vazia no HTML e é
+                 preenchida por js/login.js. Precisa existir desde o começo: o
+                 .campo__erro tem altura mínima de uma linha, então o espaço já
+                 está reservado e o botão Entrar não desce no primeiro clique. -->
+            <span class="campo__erro" id="erro-email" aria-live="polite"></span>
           </div>
 
           <!-- Campo de senha: minlength garante tamanho mínimo sem script -->
@@ -65,6 +70,7 @@
               minlength="8"
               required
               aria-describedby="erro-credenciais">
+            <span class="campo__erro" id="erro-senha" aria-live="polite"></span>
           </div>
         </fieldset>
 
@@ -86,5 +92,9 @@
       <p>Projeto Integrador II &bull; 2026/2 &bull; PUC-Campinas</p>
     </footer>
   </main>
+
+  <!-- Validações da tela (Reunião 3, item 2.1). O defer faz o script rodar
+       depois do HTML estar montado, sem travar o carregamento da página. -->
+  <script src="../js/login.js" defer></script>
 </body>
 </html>
