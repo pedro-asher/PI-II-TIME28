@@ -105,9 +105,8 @@
 }
 
 /* ==========================================================================
-   Autor: Thiago V Cosmo
-   Trecho a ser colado NO FINAL de css/login.css
    Estados visuais da validação em JavaScript (Reunião 3, item 2.1)
+   Complementa as regras de layout acima e depende dos tokens do css/base.css.
    ========================================================================== */
 
 /* Mensagem de erro exibida abaixo de cada campo. O <span> já vem declarado
