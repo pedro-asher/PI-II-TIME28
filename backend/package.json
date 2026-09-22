@@ -1,0 +1,32 @@
+{
+  "name": "devtrack-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Backend do DevTrack - Sistema de Acompanhamento de Demandas (PI-II-TIME28)",
+  "main": "dist/server.js",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc",
+    "prestart": "npm run build",
+    "start": "node dist/server.js",
+    "dev": "tsc && node --watch dist/server.js",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
+  },
+  "keywords": [
+    "pi-ii",
+    "devtrack",
+    "puc-campinas"
+  ],
+  "author": "PI-II-TIME28",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.13.6",
+    "typescript": "^5.9.3"
+  }
+}
