@@ -2,10 +2,11 @@
    Autor: João Vitor Iha
    Arquivo: backend/src/data/comentarios.ts
    Projeto: DevTrack | PI-II-TIME28
-   Objetivo: comentários de teste em memória (Reunião 4).
+   Objetivo: comentários de teste guardados na memória (Reunião 4).
 
-   demandaId aponta para data/demandas.ts e usuarioId para data/usuarios.ts.
-   A demanda 4 ficou sem comentários para testar a lista vazia.
+   demandaId é o id da demanda (data/demandas.ts) e usuarioId é quem
+   escreveu (data/usuarios.ts). Deixei a demanda 4 sem comentário de
+   propósito, pra testar a lista vazia.
    ========================================================================== */
 
 import type { Comentario } from '../types/comentario.js';
