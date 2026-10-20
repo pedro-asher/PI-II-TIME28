@@ -10,6 +10,8 @@
 import { comentarios } from '../data/comentarios.js';
 import { usuarios } from '../data/usuarios.js';
 import type { Comentario } from '../types/comentario.js';
+import { demandas } from '../data/demandas.js';
+import { projetos } from '../data/projetos.js';
 
 // coloca o nome de quem escreveu junto com o comentário
 function comAutor(comentario: Comentario) {
@@ -37,4 +39,25 @@ export async function criarComentario(demandaId: number, usuarioId: number, text
 
   comentarios.push(novo);
   return comAutor(novo);
+}
+
+// Busca uma demanda pelo id e já coloca o nome do projeto e do responsável.
+// Usada na tela de Detalhes (Aluno 5 - João Vitor Iha).
+export async function buscarDemandaPorId(id: number) {
+  const demanda = demandas.find((d) => d.id === id);
+
+  // se não achou, devolve undefined e a rota responde 404
+  if (demanda === undefined) {
+    return undefined;
+  }
+
+  const projeto = projetos.find((p) => p.id === demanda.projetoId);
+  const responsavel = usuarios.find((u) => u.id === demanda.responsavelId);
+
+  // junta os dados da demanda com os nomes
+  return {
+    ...demanda,
+    projeto: projeto?.nome ?? 'Projeto não encontrado',
+    responsavel: responsavel?.nome ?? null
+  };
 }

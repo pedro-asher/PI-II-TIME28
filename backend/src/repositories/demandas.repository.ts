@@ -132,24 +132,3 @@ export async function listarDemandas(filtros: FiltrosDemanda = {}): Promise<Dema
   // 4) Troca os ids pelos nomes.
   return resultado.map(paraListagem);
 }
-
-// Busca uma demanda pelo id e já coloca o nome do projeto e do responsável.
-// Usada na tela de Detalhes (Aluno 5 - João Vitor Iha).
-export async function buscarDemandaPorId(id: number) {
-  const demanda = demandas.find((d) => d.id === id);
-
-  // se não achou, devolve undefined e a rota responde 404
-  if (demanda === undefined) {
-    return undefined;
-  }
-
-  const projeto = projetos.find((p) => p.id === demanda.projetoId);
-  const responsavel = usuarios.find((u) => u.id === demanda.responsavelId);
-
-  // junta os dados da demanda com os nomes
-  return {
-    ...demanda,
-    projeto: projeto?.nome ?? 'Projeto não encontrado',
-    responsavel: responsavel?.nome ?? null
-  };
-}

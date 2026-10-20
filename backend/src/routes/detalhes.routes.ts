@@ -17,7 +17,7 @@
    ========================================================================== */
 
 import { Router, type Request, type Response } from 'express';
-import { buscarDemandaPorId } from '../repositories/demandas.repository.js';
+import { buscarDemandaPorId } from '../repositories/comentarios.repository.js';
 import { buscarUsuarioPorId } from '../repositories/usuarios.repository.js';
 import { criarComentario, listarComentarios } from '../repositories/comentarios.repository.js';
 
