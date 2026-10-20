@@ -1,0 +1,402 @@
+{
+  "info": {
+    "name": "DevTrack — Aluno 5: detalhes e comentários (Reunião 4)",
+    "description": "Autor: João Vitor Iha — PI-II-TIME28.\n\nRequisições da tela de Detalhes da Demanda, com casos válidos e de erro.\nSuba o servidor (cd backend && npm start) e rode a coleção: cada requisição confere o código HTTP.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET /demandas/:id",
+      "item": [
+        {
+          "name": "[200] Detalhes da demanda 7",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Demanda 7', () => pm.expect(pm.response.json().id).to.eql(7));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/7",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "7"
+              ]
+            },
+            "description": "Mostra todos os dados da demanda 7."
+          }
+        },
+        {
+          "name": "[404] Demanda que não existe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "999"
+              ]
+            },
+            "description": "Não existe demanda 999."
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /demandas/:id/comentarios",
+      "item": [
+        {
+          "name": "[200] Comentários da demanda 7",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/7/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "7",
+                "comentarios"
+              ]
+            },
+            "description": "Lista os comentários da demanda 7."
+          }
+        },
+        {
+          "name": "[200] Demanda sem comentários",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Lista vazia', () => pm.expect(pm.response.json().total).to.eql(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/4/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "4",
+                "comentarios"
+              ]
+            },
+            "description": "A demanda 4 não tem comentários: lista vazia."
+          }
+        },
+        {
+          "name": "[404] Comentários de demanda que não existe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/999/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "999",
+                "comentarios"
+              ]
+            },
+            "description": "Não existe demanda 999."
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /demandas/:id/comentarios",
+      "item": [
+        {
+          "name": "[201] Registrar comentário",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Ligado à demanda 7', () => pm.expect(pm.response.json().comentario.demandaId).to.eql(7));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/7/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "7",
+                "comentarios"
+              ]
+            },
+            "description": "Cria o comentário. A data e a hora são colocadas pelo servidor.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 5,\n  \"texto\": \"Correção feita, agora salva relatórios grandes.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[400] Texto vazio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/7/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "7",
+                "comentarios"
+              ]
+            },
+            "description": "Não aceita comentário sem texto.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 5,\n  \"texto\": \"   \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[400] Sem usuário",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/7/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "7",
+                "comentarios"
+              ]
+            },
+            "description": "O comentário precisa ter um usuário.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texto\": \"Comentário sem usuário.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[400] Usuário que não existe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/7/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "7",
+                "comentarios"
+              ]
+            },
+            "description": "Não existe usuário 99.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 99,\n  \"texto\": \"Comentário de usuário que não existe.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[404] Demanda que não existe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/999/comentarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "999",
+                "comentarios"
+              ]
+            },
+            "description": "Não existe demanda 999.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 5,\n  \"texto\": \"Comentário em demanda que não existe.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ]
+}

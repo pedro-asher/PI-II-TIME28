@@ -70,6 +70,9 @@ subir numa porta inesperada.
 | GET | `/api/status` | health check: `status`, tempo no ar e horário |
 | POST | `/login` | confere e-mail e senha e devolve o usuário com o perfil, sem a senha |
 | GET | `/usuarios` | lista os usuários pré-cadastrados, sem a senha (filtro opcional `?perfil=`) |
+| GET | `/demandas/:id` | todos os dados de uma demanda, com o nome do projeto e do responsável |
+| GET | `/demandas/:id/comentarios` | comentários da demanda |
+| POST | `/demandas/:id/comentarios` | registra um comentário (data e hora colocadas pelo servidor) |
 | — | qualquer outra | `404` em JSON |
 
 Exemplo de `GET /`:
@@ -160,6 +163,7 @@ situações válidas e de erro:
 | Coleção | Rotas |
 |---|---|
 | `requests/aluno1-login-usuarios.postman_collection.json` | `POST /login`, `GET /usuarios` |
+| `requests/aluno5-detalhes-comentarios.postman_collection.json` | `GET /demandas/:id`, `GET` e `POST /demandas/:id/comentarios` |
 
 Importe no **Postman** (*Import*), no **Insomnia** (*Import → From File*) ou no
 **Thunder Client** (*Collections → Import*, formato Postman). A variável `baseUrl` aponta
