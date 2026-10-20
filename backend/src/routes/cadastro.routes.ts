@@ -46,7 +46,8 @@ rotas.post('/demandas', async (req: Request, res: Response) => {
   const dados = corpo as Record<string, unknown>;
   const titulo = typeof dados.titulo === 'string' ? dados.titulo.trim() : '';
   const descricao = typeof dados.descricao === 'string' ? dados.descricao.trim() : '';
-  if (!titulo || !descricao || dados.tipo === undefined || dados.prioridade === undefined || dados.projeto === undefined) {
+  const projetoInformado = dados.projeto ?? dados.projetoId;
+  if (!titulo || !descricao || dados.tipo === undefined || dados.prioridade === undefined || projetoInformado === undefined) {
     res.status(400).json({ erro: 'Informe os campos obrigatórios: titulo, descricao, tipo, prioridade e projeto.' });
     return;
   }
@@ -61,7 +62,7 @@ rotas.post('/demandas', async (req: Request, res: Response) => {
     return;
   }
 
-  const projetoId = await resolverProjetoId(dados.projeto);
+  const projetoId = await resolverProjetoId(projetoInformado);
   if (projetoId === undefined) {
     res.status(400).json({ erro: 'O projeto informado não existe. Informe o ID ou o nome de um projeto cadastrado.' });
     return;
