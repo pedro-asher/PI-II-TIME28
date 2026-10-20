@@ -16,6 +16,7 @@ import rotasLogin from './login.routes.js';
 import rotasUsuarios from './usuarios.routes.js';
 import rotasDashboard from './dashboard.routes.js';
 import rotasDemandas from './demandas.routes.js';
+import rotasCadastro from './cadastro.routes.js';
 import rotasDetalhes from './detalhes.routes.js';
 
 const rotas = Router();
@@ -60,6 +61,7 @@ rotas.use(rotasLogin);      // POST /login       — Aluno 1 (Login)
 rotas.use(rotasUsuarios);   // GET  /usuarios    — Aluno 1 (Login)
 rotas.use(rotasDashboard);  // GET  /dashboard   — Bruno (Dashboard)
 rotas.use(rotasDemandas);   // GET  /demandas    — Aluno 3 (Listagem)
+rotas.use(rotasCadastro);   // GET  /projetos e POST /demandas — Aluno 4 (Cadastro)
 rotas.use(rotasDetalhes);   // GET  /demandas/:id e /demandas/:id/comentarios — Aluno 5 (Detalhes)
 
 export default rotas;

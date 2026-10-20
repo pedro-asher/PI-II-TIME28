@@ -1,0 +1,33 @@
+@baseUrl = http://localhost:3000
+
+### Cadastro válido de demanda (esperado: 201 Created)
+POST {{baseUrl}}/demandas
+Content-Type: application/json
+
+{
+  "titulo": "Implementar painel de indicadores",
+  "descricao": "Criar um painel com os principais indicadores do projeto.",
+  "tipo": "Tarefa",
+  "prioridade": "Alta",
+  "projetoId": 1
+}
+
+> {%
+  client.assert(response.status === 201, `Esperado 201, recebido ${response.status}`);
+%}
+
+### Cadastro inválido de demanda (esperado: 400 Bad Request)
+POST {{baseUrl}}/demandas
+Content-Type: application/json
+
+{
+  "titulo": "Corrigir validação",
+  "descricao": "Exemplo com prioridade inválida.",
+  "tipo": "Defeito",
+  "prioridade": "Urgente",
+  "projetoId": 1
+}
+
+> {%
+  client.assert(response.status === 400, `Esperado 400, recebido ${response.status}`);
+%}

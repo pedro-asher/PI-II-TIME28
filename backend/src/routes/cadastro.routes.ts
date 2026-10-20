@@ -1,0 +1,103 @@
+/* ========================================================================
+   Autor: Breno Rogeri Miquelino
+   Arquivo: backend/src/routes/cadastro.routes.ts
+   ======================================================================== */
+
+import { Router, type Request, type Response } from 'express';
+import {
+  criarDemanda,
+  listarProjetos,
+  resolverProjetoId,
+  usuarioExiste
+} from '../repositories/cadastro.repository.js';
+import { PRIORIDADES, TIPOS, type Prioridade, type Tipo } from '../types/demanda.js';
+
+const rotas = Router();
+
+function pertenceALista<T extends readonly string[]>(valor: unknown, lista: T): valor is T[number] {
+  return typeof valor === 'string' && lista.includes(valor);
+}
+
+function paraId(valor: unknown): number | undefined {
+  const id = typeof valor === 'number' ? valor : typeof valor === 'string' ? Number(valor) : NaN;
+  return Number.isSafeInteger(id) && id > 0 ? id : undefined;
+}
+
+function prazoValido(valor: unknown): valor is string {
+  if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) {
+    return false;
+  }
+
+  const data = new Date(`${valor}T00:00:00.000Z`);
+  return !Number.isNaN(data.getTime()) && data.toISOString().slice(0, 10) === valor;
+}
+
+rotas.get('/projetos', async (_req: Request, res: Response) => {
+  res.status(200).json(await listarProjetos());
+});
+
+rotas.post('/demandas', async (req: Request, res: Response) => {
+  const corpo: unknown = req.body;
+  if (typeof corpo !== 'object' || corpo === null || Array.isArray(corpo)) {
+    res.status(400).json({ erro: 'O corpo da requisição deve ser um objeto JSON.' });
+    return;
+  }
+
+  const dados = corpo as Record<string, unknown>;
+  const titulo = typeof dados.titulo === 'string' ? dados.titulo.trim() : '';
+  const descricao = typeof dados.descricao === 'string' ? dados.descricao.trim() : '';
+  const projetoInformado = dados.projeto ?? dados.projetoId;
+  if (!titulo || !descricao || dados.tipo === undefined || dados.prioridade === undefined || projetoInformado === undefined) {
+    res.status(400).json({ erro: 'Informe os campos obrigatórios: titulo, descricao, tipo, prioridade e projeto.' });
+    return;
+  }
+
+  if (!pertenceALista(dados.tipo, TIPOS)) {
+    res.status(400).json({ erro: 'Tipo inválido.', tiposValidos: TIPOS });
+    return;
+  }
+
+  if (!pertenceALista(dados.prioridade, PRIORIDADES)) {
+    res.status(400).json({ erro: 'Prioridade inválida.', prioridadesValidas: PRIORIDADES });
+    return;
+  }
+
+  const projetoId = await resolverProjetoId(projetoInformado);
+  if (projetoId === undefined) {
+    res.status(400).json({ erro: 'O projeto informado não existe. Informe o ID ou o nome de um projeto cadastrado.' });
+    return;
+  }
+
+  const responsavelInformado = dados.responsavel ?? dados['responsável'];
+  let responsavelId: number | null = null;
+  if (responsavelInformado !== undefined && responsavelInformado !== null && responsavelInformado !== '') {
+    responsavelId = paraId(responsavelInformado) ?? null;
+    if (responsavelId === null || !(await usuarioExiste(responsavelId))) {
+      res.status(400).json({ erro: 'O responsável informado não existe. Informe o ID de um usuário cadastrado.' });
+      return;
+    }
+  }
+
+  let prazoFinalizacao: string | null = null;
+  if (dados.prazo !== undefined && dados.prazo !== null && dados.prazo !== '') {
+    if (!prazoValido(dados.prazo)) {
+      res.status(400).json({ erro: 'O prazo deve ser uma data válida no formato AAAA-MM-DD.' });
+      return;
+    }
+    prazoFinalizacao = dados.prazo;
+  }
+
+  const demanda = await criarDemanda({
+    titulo,
+    descricao,
+    tipo: dados.tipo as Tipo,
+    prioridade: dados.prioridade as Prioridade,
+    projetoId,
+    responsavelId,
+    prazoFinalizacao
+  });
+
+  res.status(201).json(demanda);
+});
+
+export default rotas;
