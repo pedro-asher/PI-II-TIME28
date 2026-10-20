@@ -19,7 +19,7 @@
     "devtrack",
     "puc-campinas"
   ],
-  "author": "PI-II-TIME28",
+  "author": "Thiago V Cosmo",
   "license": "UNLICENSED",
   "dependencies": {
     "express": "^5.2.1"
