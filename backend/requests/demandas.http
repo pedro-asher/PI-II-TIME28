@@ -9,7 +9,7 @@ Content-Type: application/json
   "descricao": "Criar um painel com os principais indicadores do projeto.",
   "tipo": "Tarefa",
   "prioridade": "Alta",
-  "projeto": 1
+  "projetoId": 1
 }
 
 > {%
@@ -25,7 +25,7 @@ Content-Type: application/json
   "descricao": "Exemplo com prioridade inválida.",
   "tipo": "Defeito",
   "prioridade": "Urgente",
-  "projeto": 1
+  "projetoId": 1
 }
 
 > {%
