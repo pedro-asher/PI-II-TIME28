@@ -82,8 +82,8 @@ function apenasDia(data: Date): string {
 function diasAte(prazo: string, hoje: string): number {
   const umDia = 24 * 60 * 60 * 1000;
   // Date.UTC evita que horário de verão ou fuso mudem a conta.
-  const [a1, m1, d1] = hoje.split('-').map(Number);
-  const [a2, m2, d2] = prazo.slice(0, 10).split('-').map(Number);
+  const [a1 = 0, m1 = 1, d1 = 1] = hoje.split('-').map(Number);
+  const [a2 = 0, m2 = 1, d2 = 1] = prazo.slice(0, 10).split('-').map(Number);
   return Math.round((Date.UTC(a2, m2 - 1, d2) - Date.UTC(a1, m1 - 1, d1)) / umDia);
 }
 
@@ -136,9 +136,9 @@ export async function obterDashboard(dias: number = DIAS_PADRAO, agora: Date = n
 
   // Uma única passada pelas demandas calcula tudo.
   for (const demanda of demandas) {
-    porStatus[demanda.status]++;
-    porPrioridade[demanda.prioridade]++;
-    porTipo[demanda.tipo]++;
+    porStatus[demanda.status] = (porStatus[demanda.status] ?? 0) + 1;
+    porPrioridade[demanda.prioridade] = (porPrioridade[demanda.prioridade] ?? 0) + 1;
+    porTipo[demanda.tipo] = (porTipo[demanda.tipo] ?? 0) + 1;
 
     // As listas abaixo só consideram demandas em aberto.
     if (!STATUS_EM_ABERTO.includes(demanda.status)) continue;
