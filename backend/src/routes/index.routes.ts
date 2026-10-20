@@ -6,12 +6,14 @@
    (Reunião 3, item 2.2 — "demonstrar uma resposta simples que comprove
    que ele está funcionando").
 
-   As rotas de negócio (demandas, autenticação, usuários) entram nas próximas
-   etapas, cada uma em seu próprio arquivo dentro desta pasta.
+   As rotas de negócio ficam cada uma em seu próprio arquivo dentro desta
+   pasta e são registradas no fim deste arquivo (Reunião 4).
    ========================================================================== */
 
 import { Router, type Request, type Response } from 'express';
 import { ambiente } from '../config/env.js';
+import rotasLogin from './login.routes.js';
+import rotasUsuarios from './usuarios.routes.js';
 
 const rotas = Router();
 
@@ -46,5 +48,12 @@ rotas.get('/api/status', (_req: Request, res: Response) => {
     horario: new Date().toISOString()
   });
 });
+
+/* --------------------------------------------------------------------------
+   Rotas de negócio (Reunião 4). Cada integrante registra aqui o router da
+   sua tela, uma linha por arquivo, para os merges não conflitarem.
+   -------------------------------------------------------------------------- */
+rotas.use(rotasLogin);      // POST /login       — Aluno 1 (Login)
+rotas.use(rotasUsuarios);   // GET  /usuarios    — Aluno 1 (Login)
 
 export default rotas;

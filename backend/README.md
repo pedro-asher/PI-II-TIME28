@@ -1,8 +1,9 @@
 # DevTrack — Backend
 
 Servidor do **Sistema de Acompanhamento de Demandas de Desenvolvimento** (PI-II-TIME28).
-Esta é a estrutura inicial pedida na **Reunião 3, item 2.2**: ambiente Node configurado
-e servidor básico executando localmente.
+A estrutura inicial veio da **Reunião 3, item 2.2** (ambiente Node configurado e servidor
+básico executando localmente). Na **Reunião 4**, o servidor passou a responder as primeiras
+rotas GET e POST da API, com os dados de teste em memória.
 
 ## Stack
 
@@ -67,6 +68,8 @@ subir numa porta inesperada.
 |---|---|---|
 | GET | `/` | identificação do sistema, ambiente, porta, versão do Node e horário de início |
 | GET | `/api/status` | health check: `status`, tempo no ar e horário |
+| POST | `/login` | confere e-mail e senha e devolve o usuário com o perfil, sem a senha |
+| GET | `/usuarios` | lista os usuários pré-cadastrados, sem a senha (filtro opcional `?perfil=`) |
 | — | qualquer outra | `404` em JSON |
 
 Exemplo de `GET /`:
@@ -84,6 +87,99 @@ Exemplo de `GET /`:
 }
 ```
 
+### POST /login
+
+Rota da tela de Login (Aluno 1). Corpo da requisição em JSON:
+
+```json
+{ "email": "lucas.ferreira@puccampinas.edu.br", "senha": "Lucas@2026" }
+```
+
+| Situação | Código | Corpo da resposta |
+|---|---|---|
+| credenciais corretas | `200` | `{ "mensagem": "Login realizado com sucesso.", "usuario": { "id": 4, "nome": "Lucas Ferreira", "email": "lucas.ferreira@puccampinas.edu.br", "perfil": "Membro da Equipe" } }` |
+| campo obrigatório ausente | `400` | `{ "erro": "Campo obrigatório ausente: senha.", "campos": ["senha"] }` |
+| corpo ausente, tipo errado, e-mail ou JSON malformado | `400` | `{ "erro": "E-mail em formato inválido.", "campos": ["email"] }` (a mensagem diz o problema) |
+| e-mail não cadastrado ou senha errada | `401` | `{ "erro": "E-mail ou senha inválidos." }` |
+| outro método (ex.: `GET /login`) | `405` | `{ "erro": "Método não permitido. Use POST /login." }` |
+
+A senha nunca volta na resposta. O e-mail é comparado sem espaços nas pontas e sem
+diferenciar maiúsculas; a senha, exatamente como foi digitada. O `401` usa a mesma
+mensagem para e-mail inexistente e senha errada, para a API não revelar quais e-mails
+estão cadastrados. Nesta etapa não há token nem sessão: o controle de permissões por
+perfil vem nas próximas.
+
+### GET /usuarios
+
+Lista os usuários pré-cadastrados em ordem alfabética, **sem a senha**, no formato
+`{ "total": 5, "usuarios": [ ... ] }`.
+
+Filtro opcional por perfil, que não diferencia maiúsculas nem acentos
+(`?perfil=lider de projeto` também vale). Exemplo de `GET /usuarios?perfil=Líder de Projeto`:
+
+```json
+{
+  "total": 2,
+  "perfil": "Líder de Projeto",
+  "usuarios": [
+    { "id": 3, "nome": "Mariana Alves", "email": "mariana.alves@puccampinas.edu.br", "perfil": "Líder de Projeto" },
+    { "id": 2, "nome": "Rafael Martins", "email": "rafael.martins@puccampinas.edu.br", "perfil": "Líder de Projeto" }
+  ]
+}
+```
+
+Perfil inexistente (ex.: `?perfil=Estagiário`) responde `400` com a lista `perfisValidos`.
+
+## Dados de teste
+
+Ficam em memória, em `src/data/` (um arquivo por entidade), e voltam ao estado inicial
+sempre que o servidor reinicia. Usuários, em `src/data/usuarios.ts`:
+
+| id | Nome | E-mail | Senha | Perfil |
+|---|---|---|---|---|
+| 1 | Patrícia Nogueira | patricia.nogueira@puccampinas.edu.br | `Patricia@2026` | Administrador |
+| 2 | Rafael Martins | rafael.martins@puccampinas.edu.br | `Rafael@2026` | Líder de Projeto |
+| 3 | Mariana Alves | mariana.alves@puccampinas.edu.br | `Mariana@2026` | Líder de Projeto |
+| 4 | Lucas Ferreira | lucas.ferreira@puccampinas.edu.br | `Lucas@2026` | Membro da Equipe |
+| 5 | Camila Rodrigues | camila.rodrigues@puccampinas.edu.br | `Camila@2026` | Membro da Equipe |
+
+Os nomes são os responsáveis que já aparecem nas telas de Listagem e Dashboard; os dados
+de demandas e comentários devem referenciar estes ids. As senhas seguem a regra da tela
+de Login, então os mesmos usuários servem quando a tela for ligada à API.
+
+As rotas não leem os arrays direto: pedem os dados às funções de `src/repositories/`
+(para usuários: `listarUsuarios`, `buscarUsuarioPorEmail` e `buscarUsuarioPorId`). Quando
+o banco de dados entrar, muda só essa camada e as rotas continuam iguais.
+
+## Testando as rotas
+
+As rotas GET abrem direto no navegador (ex.: <http://localhost:3000/usuarios>). Para as
+POST, use uma ferramenta de requisições. A pasta `requests/` tem as coleções prontas, com
+situações válidas e de erro:
+
+| Coleção | Rotas |
+|---|---|
+| `requests/aluno1-login-usuarios.postman_collection.json` | `POST /login`, `GET /usuarios` |
+
+Importe no **Postman** (*Import*), no **Insomnia** (*Import → From File*) ou no
+**Thunder Client** (*Collections → Import*, formato Postman). A variável `baseUrl` aponta
+para `http://localhost:3000`. No Postman, *Run collection* executa todas e confere o
+código HTTP de cada uma. Sem instalar nada, pelo terminal (com o servidor no ar):
+
+```bash
+npx newman run requests/aluno1-login-usuarios.postman_collection.json
+```
+
+Ou uma requisição avulsa:
+
+```bash
+curl -X POST http://localhost:3000/login -H "Content-Type: application/json" -d '{"email":"lucas.ferreira@puccampinas.edu.br","senha":"Lucas@2026"}'
+```
+
+```powershell
+Invoke-RestMethod -Method Post -Uri http://localhost:3000/login -ContentType 'application/json' -Body '{"email":"lucas.ferreira@puccampinas.edu.br","senha":"Lucas@2026"}'
+```
+
 ## Organização dos arquivos
 
 ```
@@ -91,12 +187,18 @@ backend/
 ├── package.json            dependências, scripts e versão mínima do Node
 ├── tsconfig.json           configuração do compilador TypeScript (strict ligado)
 ├── README.md               este arquivo
+├── requests/               coleções de requisições para testar as rotas
 └── src/
     ├── server.ts           ponto de entrada: sobe o servidor na porta
     ├── app.ts              monta e configura o Express (rotas, 404, erros)
     ├── config/env.ts       lê e valida PORT e NODE_ENV
+    ├── types/              tipos compartilhados (ex.: usuario.ts)
+    ├── data/               dados de teste em memória (ex.: usuarios.ts)
+    ├── repositories/       acesso aos dados: é a camada que o banco vai substituir
     └── routes/
-        └── index.routes.ts rotas de verificação do servidor
+        ├── index.routes.ts rotas de verificação + registro das rotas de cada tela
+        ├── login.routes.ts POST /login
+        └── usuarios.routes.ts  GET /usuarios
 ```
 
 `app.ts` é separado de `server.ts` de propósito: dá para importar a aplicação
@@ -107,6 +209,8 @@ em testes automatizados sem abrir nenhuma porta.
 
 ## Próximas etapas
 
-- Rotas de autenticação, para a tela de Login deixar de simular o envio.
+- Ligar a tela de Login ao `POST /login` (hoje o envio ainda é simulado em `js/login.js`).
 - CORS, quando o frontend passar a chamar a API do navegador.
-- Persistência das demandas.
+- Banco de dados relacional no lugar dos dados em memória (troca só `repositories/`),
+  com a senha guardada como hash.
+- Token ou sessão após o login e controle de permissões por perfil.

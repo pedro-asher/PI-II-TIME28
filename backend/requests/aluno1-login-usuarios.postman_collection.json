@@ -1,0 +1,636 @@
+{
+  "info": {
+    "name": "DevTrack — Aluno 1: POST /login e GET /usuarios (Reunião 4)",
+    "description": "Autor: Thiago V Cosmo — PI-II-TIME28.\n\nRequisições da parte individual do Aluno 1 (tela de Login), com situações válidas e de erro.\nSuba o servidor (cd backend && npm start) e rode a coleção inteira: cada requisição confere o código HTTP esperado.\n\nA variável baseUrl aponta para http://localhost:3000. Usuários de teste: ver backend/README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "POST /login — situações válidas",
+      "item": [
+        {
+          "name": "[200] Login do Administrador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('Perfil Administrador', () => pm.expect(corpo.usuario.perfil).to.eql('Administrador'));",
+                  "pm.test('Senha não é devolvida', () => pm.expect(corpo.usuario).to.not.have.property('senha'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"patricia.nogueira@puccampinas.edu.br\",\n  \"senha\": \"Patricia@2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Credenciais corretas: devolve id, nome, e-mail e perfil, sem a senha."
+          }
+        },
+        {
+          "name": "[200] Login do Líder de Projeto (e-mail com maiúsculas e espaços)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('Perfil Líder de Projeto', () => pm.expect(corpo.usuario.perfil).to.eql('Líder de Projeto'));",
+                  "pm.test('Senha não é devolvida', () => pm.expect(corpo.usuario).to.not.have.property('senha'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"  Rafael.Martins@PUCCAMPINAS.edu.br \",\n  \"senha\": \"Rafael@2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "O e-mail é comparado sem espaços nas pontas e sem diferenciar maiúsculas."
+          }
+        },
+        {
+          "name": "[200] Login do Membro da Equipe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('Perfil Membro da Equipe', () => pm.expect(corpo.usuario.perfil).to.eql('Membro da Equipe'));",
+                  "pm.test('Senha não é devolvida', () => pm.expect(corpo.usuario).to.not.have.property('senha'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lucas.ferreira@puccampinas.edu.br\",\n  \"senha\": \"Lucas@2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Terceiro perfil do sistema."
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /login — situações de erro",
+      "item": [
+        {
+          "name": "[400] Corpo sem os campos obrigatórios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Corpo traz a mensagem em \"erro\"', () => pm.expect(pm.response.json()).to.have.property('erro'));",
+                  "pm.test('Lista os dois campos', () => pm.expect(pm.response.json().campos).to.eql(['email', 'senha']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Os dois campos ausentes aparecem na lista \"campos\"."
+          }
+        },
+        {
+          "name": "[400] Senha ausente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Corpo traz a mensagem em \"erro\"', () => pm.expect(pm.response.json()).to.have.property('erro'));",
+                  "pm.test('Aponta o campo senha', () => pm.expect(pm.response.json().campos).to.eql(['senha']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lucas.ferreira@puccampinas.edu.br\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Só o campo que faltou aparece em \"campos\"."
+          }
+        },
+        {
+          "name": "[400] E-mail em formato inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Corpo traz a mensagem em \"erro\"', () => pm.expect(pm.response.json()).to.have.property('erro'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lucas.ferreira\",\n  \"senha\": \"Lucas@2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Sem @ e domínio: dado inválido, recusado antes de procurar o usuário."
+          }
+        },
+        {
+          "name": "[400] Campo com tipo errado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Corpo traz a mensagem em \"erro\"', () => pm.expect(pm.response.json()).to.have.property('erro'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": 123,\n  \"senha\": \"Lucas@2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "E-mail enviado como número em vez de texto."
+          }
+        },
+        {
+          "name": "[400] JSON malformado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Corpo traz a mensagem em \"erro\"', () => pm.expect(pm.response.json()).to.have.property('erro'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lucas.ferreira@puccampinas.edu.br\",\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Vírgula sobrando no JSON: 400 (erro de quem chamou), não 500."
+          }
+        },
+        {
+          "name": "[401] Senha errada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Mensagem genérica', () => pm.expect(pm.response.json().erro).to.eql('E-mail ou senha inválidos.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lucas.ferreira@puccampinas.edu.br\",\n  \"senha\": \"Errada@2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "E-mail cadastrado com senha errada."
+          }
+        },
+        {
+          "name": "[401] E-mail não cadastrado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Mensagem genérica', () => pm.expect(pm.response.json().erro).to.eql('E-mail ou senha inválidos.'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"fulano@puccampinas.edu.br\",\n  \"senha\": \"Lucas@2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Mesma mensagem da senha errada: a API não revela quais e-mails existem."
+          }
+        },
+        {
+          "name": "[405] GET /login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 405', () => pm.response.to.have.status(405));",
+                  "pm.test('Cabeçalho Allow: POST', () => pm.response.to.have.header('Allow', 'POST'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Login só aceita POST: 405 com o cabeçalho Allow."
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /usuarios",
+      "item": [
+        {
+          "name": "[200] Lista todos os usuários",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('total confere com a lista', () => pm.expect(corpo.total).to.eql(corpo.usuarios.length));",
+                  "pm.test('Nenhum usuário traz senha', () => corpo.usuarios.forEach((u) => pm.expect(u).to.not.have.property('senha')));",
+                  "pm.test('Tem os três perfis', () => pm.expect([...new Set(corpo.usuarios.map((u) => u.perfil))].sort()).to.eql(['Administrador', 'Líder de Projeto', 'Membro da Equipe']));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "description": "Usuários de teste dos três perfis, em ordem alfabética, sem a senha."
+          }
+        },
+        {
+          "name": "[200] Filtro por perfil: Líder de Projeto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Só líderes', () => pm.response.json().usuarios.forEach((u) => pm.expect(u.perfil).to.eql('Líder de Projeto')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios?perfil=Líder de Projeto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ],
+              "query": [
+                {
+                  "key": "perfil",
+                  "value": "Líder de Projeto"
+                }
+              ]
+            },
+            "description": "Filtro opcional pela URL."
+          }
+        },
+        {
+          "name": "[200] Filtro sem acento e em minúsculas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Perfil oficial na resposta', () => pm.expect(pm.response.json().perfil).to.eql('Membro da Equipe'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios?perfil=membro da equipe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ],
+              "query": [
+                {
+                  "key": "perfil",
+                  "value": "membro da equipe"
+                }
+              ]
+            },
+            "description": "membro da equipe = Membro da Equipe."
+          }
+        },
+        {
+          "name": "[400] Perfil inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Corpo traz a mensagem em \"erro\"', () => pm.expect(pm.response.json()).to.have.property('erro'));",
+                  "pm.test('Lista os perfis válidos', () => pm.expect(pm.response.json().perfisValidos).to.have.lengthOf(3));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios?perfil=Estagiário",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ],
+              "query": [
+                {
+                  "key": "perfil",
+                  "value": "Estagiário"
+                }
+              ]
+            },
+            "description": "Perfil fora dos três do sistema: 400 com a lista dos válidos."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ]
+}
