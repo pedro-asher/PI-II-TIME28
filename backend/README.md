@@ -73,6 +73,8 @@ subir numa porta inesperada.
 | GET | `/demandas/:id` | todos os dados de uma demanda, com o nome do projeto e do responsável |
 | GET | `/demandas/:id/comentarios` | comentários da demanda |
 | POST | `/demandas/:id/comentarios` | registra um comentário (data e hora colocadas pelo servidor) |
+| GET | `/feriados` | feriados nacionais do ano (`?ano=`, padrão: ano atual), via BrasilAPI |
+| GET | `/feriados/verificar` | diz se a data (`?data=AAAA-MM-DD`) é feriado, fim de semana ou dia útil |
 | — | qualquer outra | `404` em JSON |
 
 Exemplo de `GET /`:
@@ -132,6 +134,28 @@ Filtro opcional por perfil, que não diferencia maiúsculas nem acentos
 ```
 
 Perfil inexistente (ex.: `?perfil=Estagiário`) responde `400` com a lista `perfisValidos`.
+
+### GET /feriados e GET /feriados/verificar
+
+Bruno. Feriados nacionais buscados na [BrasilAPI](https://brasilapi.com.br/). O resultado de cada ano fica em cache na memória do servidor.
+
+**GET /feriados?ano=2026**: lista os feriados do ano. Sem `ano`, usa o ano atual.
+
+| Status | Quando |
+|---|---|
+| 200 | `[{ "data": "2026-11-20", "nome": "Dia da Consciência Negra", "tipo": "national" }, ...]` |
+| 400 | ano não é inteiro de 4 dígitos, está fora de 1900–2199 ou foi repetido |
+| 502 | BrasilAPI fora do ar e o ano ainda não está no cache |
+
+**GET /feriados/verificar?data=2026-11-20**: diz se a data é dia útil.
+
+| Status | Quando |
+|---|---|
+| 200 | `{ "data": "2026-11-20", "feriado": true, "nome": "Dia da Consciência Negra", "fimDeSemana": false, "diaUtil": false }` |
+| 400 | data ausente, fora do formato AAAA-MM-DD ou inexistente (ex.: 2026-02-30) |
+| 502 | BrasilAPI fora do ar |
+
+Testes: `requests/feriados.http`.
 
 ## Dados de teste
 
