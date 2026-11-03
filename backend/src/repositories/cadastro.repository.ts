@@ -1,3 +1,4 @@
+// Autor exclusivo: Breno Rogeri Miquelino
 /* ========================================================================
    Autor: Breno Rogeri Miquelino
    Arquivo: backend/src/repositories/cadastro.repository.ts
@@ -16,6 +17,12 @@ export interface NovaDemanda {
   prioridade: Prioridade;
   projetoId: number;
   responsavelId: number | null;
+  prazoFinalizacao: string | null;
+}
+
+export interface AtualizacaoDemanda {
+  responsavelId: number | null;
+  prioridade: Prioridade;
   prazoFinalizacao: string | null;
 }
 
@@ -58,5 +65,22 @@ export async function criarDemanda(novaDemanda: NovaDemanda): Promise<Demanda> {
   };
 
   demandas.push(demanda);
+  return demanda;
+}
+
+// Atualiza apenas os campos permitidos pela tela de edição e regista a alteração.
+export async function atualizarDemanda(
+  id: number,
+  atualizacao: AtualizacaoDemanda
+): Promise<Demanda | undefined> {
+  const demanda = demandas.find((registro) => registro.id === id);
+  if (demanda === undefined) {
+    return undefined;
+  }
+
+  demanda.responsavelId = atualizacao.responsavelId;
+  demanda.prioridade = atualizacao.prioridade;
+  demanda.prazoFinalizacao = atualizacao.prazoFinalizacao;
+  demanda.dataAtualizacao = new Date().toISOString();
   return demanda;
 }

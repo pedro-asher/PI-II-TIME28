@@ -22,9 +22,11 @@
   "author": "Thiago V Cosmo",
   "license": "UNLICENSED",
   "dependencies": {
+    "cors": "^2.8.6",
     "express": "^5.2.1"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^24.13.6",
     "typescript": "^5.9.3"

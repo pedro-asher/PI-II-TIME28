@@ -1,3 +1,4 @@
+// Autor exclusivo: Breno Rogeri Miquelino
 /* ========================================================================
    Autor: Breno Rogeri Miquelino
    Arquivo: backend/src/routes/cadastro.routes.ts
@@ -5,6 +6,7 @@
 
 import { Router, type Request, type Response } from 'express';
 import {
+  atualizarDemanda,
   criarDemanda,
   listarProjetos,
   resolverProjetoId,
@@ -98,6 +100,63 @@ rotas.post('/demandas', async (req: Request, res: Response) => {
   });
 
   res.status(201).json(demanda);
+});
+
+// PATCH /demandas/:id altera somente responsável, prioridade e prazo.
+rotas.patch('/demandas/:id', async (req: Request, res: Response) => {
+  const id = paraId(req.params.id);
+  if (id === undefined) {
+    res.status(400).json({ erro: 'Informe um ID numérico válido para a demanda.' });
+    return;
+  }
+
+  const corpo: unknown = req.body;
+  if (typeof corpo !== 'object' || corpo === null || Array.isArray(corpo)) {
+    res.status(400).json({ erro: 'O corpo da requisição deve ser um objeto JSON.' });
+    return;
+  }
+
+  const dados = corpo as Record<string, unknown>;
+  if (dados.responsavelId === undefined || dados.prioridade === undefined || dados.prazoFinalizacao === undefined) {
+    res.status(400).json({ erro: 'Informe responsavelId, prioridade e prazoFinalizacao.' });
+    return;
+  }
+
+  if (!pertenceALista(dados.prioridade, PRIORIDADES)) {
+    res.status(400).json({ erro: 'Prioridade inválida.', prioridadesValidas: PRIORIDADES });
+    return;
+  }
+
+  let responsavelId: number | null = null;
+  if (dados.responsavelId !== null && dados.responsavelId !== '') {
+    responsavelId = paraId(dados.responsavelId) ?? null;
+    if (responsavelId === null || !(await usuarioExiste(responsavelId))) {
+      res.status(400).json({ erro: 'O responsável informado não existe. Informe um ID de usuário cadastrado ou null.' });
+      return;
+    }
+  }
+
+  let prazoFinalizacao: string | null = null;
+  if (dados.prazoFinalizacao !== null && dados.prazoFinalizacao !== '') {
+    if (!prazoValido(dados.prazoFinalizacao)) {
+      res.status(400).json({ erro: 'O prazo deve ser uma data válida no formato AAAA-MM-DD ou null.' });
+      return;
+    }
+    prazoFinalizacao = dados.prazoFinalizacao;
+  }
+
+  const demanda = await atualizarDemanda(id, {
+    responsavelId,
+    prioridade: dados.prioridade,
+    prazoFinalizacao
+  });
+
+  if (demanda === undefined) {
+    res.status(404).json({ erro: 'Demanda não encontrada.' });
+    return;
+  }
+
+  res.status(200).json(demanda);
 });
 
 export default rotas;

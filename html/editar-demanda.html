@@ -1,0 +1,72 @@
+<!-- Autor exclusivo: Breno Rogeri Miquelino -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editar Demanda | DevTrack</title>
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/cadastro.css">
+  <link rel="stylesheet" href="../css/editar-demanda.css">
+</head>
+<body>
+  <main class="pagina-cadastro">
+    <section class="cartao cadastro__cartao edicao__cartao" aria-labelledby="titulo-edicao">
+      <header class="cadastro__cabecalho edicao__cabecalho">
+        <p class="edicao__sobretitulo">DevTrack / Demandas</p>
+        <h1 id="titulo-edicao" class="cadastro__titulo">Editar demanda</h1>
+        <p class="cadastro__descricao" id="identificacao-demanda">Carregando dados da demanda...</p>
+      </header>
+
+      <div class="alerta-sucesso" id="msg-sucesso" role="status" hidden>
+        <span aria-hidden="true">&#10003;</span>
+        <span id="texto-sucesso">Alterações guardadas.</span>
+      </div>
+
+      <div class="alerta-erro" id="msg-erro" role="alert" hidden>
+        <span aria-hidden="true">!</span>
+        <span id="texto-erro">Não foi possível carregar a demanda.</span>
+      </div>
+
+      <form class="cadastro__formulario" id="form-edicao" novalidate>
+        <fieldset class="cadastro__campos edicao__campos" id="campos-edicao" disabled>
+          <legend class="apenas-leitor-tela">Campos editáveis da demanda</legend>
+
+          <div class="campo">
+            <label for="responsavelId">Responsável</label>
+            <select id="responsavelId" name="responsavelId" aria-describedby="erro-responsavel">
+              <option value="">Sem responsável</option>
+            </select>
+            <span class="campo__erro" id="erro-responsavel" aria-live="polite"></span>
+          </div>
+
+          <div class="campo">
+            <label for="prioridade">Prioridade</label>
+            <select id="prioridade" name="prioridade" required aria-describedby="erro-prioridade">
+              <option value="">Selecione uma prioridade</option>
+              <option value="Crítica">Crítica</option>
+              <option value="Alta">Alta</option>
+              <option value="Média">Média</option>
+              <option value="Baixa">Baixa</option>
+            </select>
+            <span class="campo__erro" id="erro-prioridade" aria-live="polite"></span>
+          </div>
+
+          <div class="campo">
+            <label for="prazoFinalizacao">Prazo de finalização</label>
+            <input type="date" id="prazoFinalizacao" name="prazoFinalizacao" aria-describedby="erro-prazo dica-prazo">
+            <span class="campo__erro" id="erro-prazo" aria-live="polite"></span>
+            <span class="campo__dica" id="dica-prazo">Opcional. Deixe em branco para remover o prazo atual.</span>
+          </div>
+        </fieldset>
+
+        <div class="cadastro__acoes edicao__acoes">
+          <a class="btn btn--secundario" href="listagem-demandas.html">Cancelar</a>
+          <button type="submit" class="btn btn--primario" id="botao-salvar" disabled>Guardar alterações</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <script src="../js/editar-demanda.js"></script>
+</body>
+</html>
