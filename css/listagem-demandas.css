@@ -151,3 +151,14 @@ button:hover {
   font-size: var(--texto-xs);
   color: var(--cor-acento-claro);
 }
+/* Reunião 5 — mensagem de erro vinda da API (ex.: servidor fora do ar) */
+.mensagem-api {
+  color: var(--cor-acento-claro);
+  font-weight: 600;
+  margin: 12px 0;
+}
+
+/* Some quando não há mensagem */
+.mensagem-api:empty {
+  display: none;
+}

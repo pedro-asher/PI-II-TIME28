@@ -1,4 +1,9 @@
 <!-- Autor: Pedro Asher Cavalheri e Silva -->
+<!-- Arquivo: html/listagem-demandas.html | Projeto: DevTrack | PI-II-TIME28
+     Tela de Listagem de Demandas.
+     Reunião 5: as linhas da tabela e as opções de Projeto e Responsável
+     deixaram de ser fixas no HTML e passaram a vir da API
+     (preenchidas por js/listagem-demandas.js). -->
 
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -16,8 +21,8 @@
   <header>
     <h2>Sistema de Acompanhamento de Demandas</h2>
     <nav>
-      <a href="#">Dashboard</a>
-      <a href="#">Demandas</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="listagem-demandas.html">Demandas</a>
       <a href="#">Sair</a>
     </nav>
   </header>
@@ -33,10 +38,11 @@
         <span id="erro-busca"></span>
       </div>
 
+      <!-- value="" (vazio) significa "sem filtro": o JS não manda esse campo para a API -->
       <div>
         <label for="status">Status</label>
         <select id="status">
-          <option>Todos</option>
+          <option value="">Todos</option>
           <option>Aberta</option>
           <option>Em andamento</option>
           <option>Em revisão</option>
@@ -48,7 +54,7 @@
       <div>
         <label for="prioridade">Prioridade</label>
         <select id="prioridade">
-          <option>Todas</option>
+          <option value="">Todas</option>
           <option>Crítica</option>
           <option>Alta</option>
           <option>Média</option>
@@ -59,7 +65,7 @@
       <div>
         <label for="tipo">Tipo</label>
         <select id="tipo">
-          <option>Todos</option>
+          <option value="">Todos</option>
           <option>Tarefa</option>
           <option>Defeito</option>
           <option>Melhoria</option>
@@ -67,42 +73,40 @@
         </select>
       </div>
 
+      <!-- Projetos e responsáveis são carregados da API (GET /projetos e GET /usuarios) -->
       <div>
         <label for="projeto">Projeto</label>
         <select id="projeto">
-          <option>Todos</option>
-          <option>Portal do Colaborador</option>
-          <option>Controle de Clientes</option>
-          <option>CRM Vendas</option>
+          <option value="">Todos</option>
         </select>
       </div>
 
       <div>
         <label for="responsavel">Responsável</label>
         <select id="responsavel">
-          <option>Todos</option>
-          <option>Lucas Ferreira</option>
-          <option>Mariana Alves</option>
-          <option>Rafael Martins</option>
-          <option>Camila Rodrigues</option>
+          <option value="">Todos</option>
         </select>
       </div>
 
+      <!-- Os values são os nomes que a rota GET /demandas aceita em ?ordenarPor= -->
       <div>
         <label for="ordenar">Ordenar por</label>
         <select id="ordenar">
-          <option>Prioridade</option>
-          <option>Data de criação</option>
-          <option>Prazo de finalização</option>
-          <option>Status</option>
+          <option value="prioridade">Prioridade</option>
+          <option value="dataCriacao">Data de criação</option>
+          <option value="prazo">Prazo de finalização</option>
+          <option value="status">Status</option>
         </select>
       </div>
 
       <div>
         <button id="botao-filtrar">Filtrar</button>
-        <button>Limpar</button>
+        <button id="botao-limpar">Limpar</button>
       </div>
     </section>
+
+    <!-- Mensagens de erro vindas da API aparecem aqui, para o usuário ver -->
+    <p id="mensagem-api" class="mensagem-api"></p>
 
     <table class="tabela-demandas">
       <thead>
@@ -118,72 +122,10 @@
           <th>Ações</th>
         </tr>
       </thead>
-      <tbody>
+      <!-- As linhas são criadas pelo JS com os dados da API -->
+      <tbody id="corpo-tabela">
         <tr>
-          <td>Corrigir falha no login</td>
-          <td>Defeito</td>
-          <td><span class="tag critica">Crítica</span></td>
-          <td><span class="tag aberta">Aberta</span></td>
-          <td>Portal do Colaborador</td>
-          <td>Lucas Ferreira</td>
-          <td>01/09/2026</td>
-          <td>12/09/2026</td>
-          <td><a href="#">Ver</a></td>
-        </tr>
-        <tr>
-          <td>Criar tela de cadastro</td>
-          <td>Tarefa</td>
-          <td><span class="tag alta">Alta</span></td>
-          <td><span class="tag andamento">Em andamento</span></td>
-          <td>Controle de Clientes</td>
-          <td>Mariana Alves</td>
-          <td>28/08/2026</td>
-          <td>15/09/2026</td>
-          <td><a href="#">Ver</a></td>
-        </tr>
-        <tr>
-          <td>Otimizar carregamento da página inicial</td>
-          <td>Melhoria</td>
-          <td><span class="tag media">Média</span></td>
-          <td><span class="tag revisao">Em revisão</span></td>
-          <td>CRM Vendas</td>
-          <td>Rafael Martins</td>
-          <td>25/08/2026</td>
-          <td>18/09/2026</td>
-          <td><a href="#">Ver</a></td>
-        </tr>
-        <tr>
-          <td>Documentar API de usuários</td>
-          <td>Documentação</td>
-          <td><span class="tag baixa">Baixa</span></td>
-          <td><span class="tag aberta">Aberta</span></td>
-          <td>Controle de Clientes</td>
-          <td><em>Não atribuído</em></td>
-          <td>02/09/2026</td>
-          <td>30/09/2026</td>
-          <td><a href="#">Ver</a></td>
-        </tr>
-        <tr>
-          <td>Ajustar validação de formulário</td>
-          <td>Melhoria</td>
-          <td><span class="tag alta">Alta</span></td>
-          <td><span class="tag concluida">Concluída</span></td>
-          <td>CRM Vendas</td>
-          <td>Camila Rodrigues</td>
-          <td>20/08/2026</td>
-          <td>05/09/2026</td>
-          <td><a href="#">Ver</a></td>
-        </tr>
-        <tr>
-          <td>Criar filtro por projeto</td>
-          <td>Tarefa</td>
-          <td><span class="tag baixa">Baixa</span></td>
-          <td><span class="tag cancelada">Cancelada</span></td>
-          <td>Portal do Colaborador</td>
-          <td>Lucas Ferreira</td>
-          <td>18/08/2026</td>
-          <td>10/09/2026</td>
-          <td><a href="#">Ver</a></td>
+          <td colspan="9">Carregando demandas...</td>
         </tr>
       </tbody>
     </table>
