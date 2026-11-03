@@ -163,6 +163,8 @@
 }
 
 .detalhes__historico-item {
+  /* sem isso o texto ficava escuro no fundo escuro */
+  color: var(--cor-texto, #ffffff);
   padding: var(--esp-3, 0.75rem);
   border-left: 3px solid var(--cor-acento, #d62839);
   background-color: var(--cor-superficie, #171a21);
