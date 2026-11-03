@@ -1,0 +1,892 @@
+{
+  "info": {
+    "name": "DevTrack — João: status, cancelamento e histórico (Reunião 5)",
+    "description": "Autor: João Vitor Iha — PI-II-TIME28.\n\nRequisições de status, cancelamento e histórico da demanda.\nSuba o servidor (cd backend && npm start) e rode a coleção em ordem: o login guarda o token usado nas outras requisições.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Login",
+      "item": [
+        {
+          "name": "[200] Login do Lucas (guarda o token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Faz login e guarda o token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lucas.ferreira@puccampinas.edu.br\",\n  \"senha\": \"Lucas@2026\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "PATCH /demandas/:id/status",
+      "item": [
+        {
+          "name": "[200] Muda o status da demanda 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('Status novo', () => pm.expect(corpo.demanda.status).to.eql('Em andamento'));",
+                  "pm.test('Histórico com o status antigo', () => pm.expect(corpo.registro.valorAnterior).to.eql('Aberta'));",
+                  "pm.test('Autor é quem está logado', () => pm.expect(corpo.registro.autor).to.eql('Lucas Ferreira'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/1/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "1",
+                "status"
+              ]
+            },
+            "description": "Vai de Aberta para Em andamento.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Em andamento\",\n  \"horas\": 1.5,\n  \"data\": \"2026-10-20\",\n  \"comentario\": \"Comecei a investigar o problema.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[401] Sem login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/1/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "1",
+                "status"
+              ]
+            },
+            "description": "Sem o token não pode alterar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Em andamento\",\n  \"horas\": 1.5,\n  \"data\": \"2026-10-20\",\n  \"comentario\": \"Comecei a investigar o problema.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[404] Demanda que não existe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/999/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "999",
+                "status"
+              ]
+            },
+            "description": "Não existe demanda 999.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Em andamento\",\n  \"horas\": 1.5,\n  \"data\": \"2026-10-20\",\n  \"comentario\": \"Comecei a investigar o problema.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[400] Status inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/1/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "1",
+                "status"
+              ]
+            },
+            "description": "Esse status não existe.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Pausada\",\n  \"horas\": 1.5,\n  \"data\": \"2026-10-20\",\n  \"comentario\": \"Comecei a investigar o problema.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[400] Cancelar por esta rota",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/1/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "1",
+                "status"
+              ]
+            },
+            "description": "Cancelar tem rota própria.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Cancelada\",\n  \"horas\": 1.5,\n  \"data\": \"2026-10-20\",\n  \"comentario\": \"Comecei a investigar o problema.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[400] Horas fora do limite",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/1/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "1",
+                "status"
+              ]
+            },
+            "description": "O máximo é 12 horas.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Em andamento\",\n  \"horas\": 13,\n  \"data\": \"2026-10-20\",\n  \"comentario\": \"Comecei a investigar o problema.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[400] Data no futuro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/1/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "1",
+                "status"
+              ]
+            },
+            "description": "Não dá pra registrar horas no futuro.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Em andamento\",\n  \"horas\": 1.5,\n  \"data\": \"2099-01-01\",\n  \"comentario\": \"Comecei a investigar o problema.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[400] Data antes da abertura",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/1/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "1",
+                "status"
+              ]
+            },
+            "description": "A demanda 1 abriu em setembro.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Em andamento\",\n  \"horas\": 1.5,\n  \"data\": \"2026-01-01\",\n  \"comentario\": \"Comecei a investigar o problema.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[400] Comentário curto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/1/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "1",
+                "status"
+              ]
+            },
+            "description": "O mínimo é 10 caracteres.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Em andamento\",\n  \"horas\": 1.5,\n  \"data\": \"2026-10-20\",\n  \"comentario\": \"oi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[409] Demanda já concluída",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/5/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "5",
+                "status"
+              ]
+            },
+            "description": "A demanda 5 já foi concluída.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Em andamento\",\n  \"horas\": 1.5,\n  \"data\": \"2026-10-20\",\n  \"comentario\": \"Comecei a investigar o problema.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "POST /demandas/:id/cancelar",
+      "item": [
+        {
+          "name": "[200] Cancela a demanda 9",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Ficou cancelada', () => pm.expect(pm.response.json().demanda.status).to.eql('Cancelada'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/9/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "9",
+                "cancelar"
+              ]
+            },
+            "description": "Cancela informando o motivo.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"O cliente desistiu dessa exportação.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[409] Cancelar de novo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/9/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "9",
+                "cancelar"
+              ]
+            },
+            "description": "A demanda 9 já está cancelada.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"O cliente desistiu dessa exportação.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[400] Sem motivo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/10/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "10",
+                "cancelar"
+              ]
+            },
+            "description": "O motivo é obrigatório.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[401] Sem login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/10/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "10",
+                "cancelar"
+              ]
+            },
+            "description": "Sem o token não pode cancelar.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"O cliente desistiu dessa exportação.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "[404] Demanda que não existe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/999/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "999",
+                "cancelar"
+              ]
+            },
+            "description": "Não existe demanda 999.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"O cliente desistiu dessa exportação.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "GET /demandas/:id/historico",
+      "item": [
+        {
+          "name": "[200] Histórico da demanda 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Tem registro', () => pm.expect(pm.response.json().total).to.be.above(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/1/historico",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "1",
+                "historico"
+              ]
+            },
+            "description": "Tem a alteração feita acima."
+          }
+        },
+        {
+          "name": "[200] Demanda sem histórico",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Lista vazia', () => pm.expect(pm.response.json().total).to.eql(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/4/historico",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "4",
+                "historico"
+              ]
+            },
+            "description": "A demanda 4 ainda não mudou."
+          }
+        },
+        {
+          "name": "[404] Demanda que não existe",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/demandas/999/historico",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "demandas",
+                "999",
+                "historico"
+              ]
+            },
+            "description": "Não existe demanda 999."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ]
+}
