@@ -1,0 +1,29 @@
+### Testes da API de feriados — Bruno Duarte Locatelli
+### Servidor: npm run dev (porta 3000)
+
+### 200 — feriados do ano atual
+GET http://localhost:3000/feriados
+
+### 200 — feriados de 2026
+GET http://localhost:3000/feriados?ano=2026
+
+### 400 — ano inválido
+GET http://localhost:3000/feriados?ano=abc
+
+### 400 — ano fora do intervalo
+GET http://localhost:3000/feriados?ano=1500
+
+### 200 — feriado (Dia da Consciência Negra) -> feriado: true, diaUtil: false
+GET http://localhost:3000/feriados/verificar?data=2026-11-20
+
+### 200 — dia útil comum -> diaUtil: true
+GET http://localhost:3000/feriados/verificar?data=2026-11-04
+
+### 200 — sábado -> fimDeSemana: true, diaUtil: false
+GET http://localhost:3000/feriados/verificar?data=2026-11-07
+
+### 400 — data inexistente
+GET http://localhost:3000/feriados/verificar?data=2026-02-30
+
+### 400 — sem data
+GET http://localhost:3000/feriados/verificar
