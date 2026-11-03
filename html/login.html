@@ -9,6 +9,10 @@
   <!-- Folha base do time (tokens + componentes) seguida da folha da tela -->
     <link rel="stylesheet" href="../css/base.css">
     <link rel="stylesheet" href="../css/login.css">
+
+  <!-- Sessão e acesso à API (Reunião 5): carregado antes do script da tela,
+       que usa DevTrack.api() para chamar POST /login. -->
+  <script src="../js/sessao.js"></script>
 </head>
 <body>
   <!-- Conteúdo principal da página: apenas o formulário de autenticação -->
@@ -26,16 +30,18 @@
         </h1>
       </header>
 
-      <!-- Área reservada para erro de credenciais.
-           Fica no HTML e é ocultada por [hidden] (css/base.css).
-           O backend deverá remover o atributo hidden e preencher o texto. -->
+      <!-- Área reservada para os erros devolvidos pela API (401 de credenciais,
+           servidor fora do ar, sessão expirada). Fica oculta por [hidden]
+           (css/base.css); js/login.js preenche o texto com a mensagem da API
+           e remove o hidden. -->
       <div class="alerta-erro" id="erro-credenciais" role="alert" hidden>
         <span aria-hidden="true">&#9888;</span>
-        <span>E-mail ou senha inválidos. Verifique os dados e tente novamente.</span>
+        <span id="erro-credenciais-texto">E-mail ou senha inválidos. Verifique os dados e tente novamente.</span>
       </div>
 
-      <!-- Formulário: validação 100% nativa do HTML, sem JavaScript.
-           action="#" apenas para permitir o teste do submit no navegador. -->
+      <!-- Formulário: os atributos nativos (required, type, minlength) ficam
+           como base; js/login.js valida, envia para POST /login via fetch e
+           impede o envio tradicional (action="#" nunca é seguido). -->
       <form class="login__formulario" action="#" method="post">
         <fieldset class="login__campos">
           <legend class="apenas-leitor-tela">Dados de acesso</legend>
@@ -93,8 +99,9 @@
     </footer>
   </main>
 
-  <!-- Validações da tela (Reunião 3, item 2.1). O defer faz o script rodar
-       depois do HTML estar montado, sem travar o carregamento da página. -->
+  <!-- Validações da tela (Reunião 3, item 2.1) e envio para a API
+       (Reunião 5). O defer faz o script rodar depois do HTML estar montado,
+       sem travar o carregamento da página. -->
   <script src="../js/login.js" defer></script>
 </body>
 </html>

@@ -3,26 +3,34 @@
    Arquivo: backend/src/routes/login.routes.ts
    Projeto: DevTrack | PI-II-TIME28
    Objetivo: POST /login, a rota da tela de Login (Reunião 4, item 2.2 —
-   parte individual do Aluno 1).
+   parte individual do Aluno 1), e GET /sessao (Reunião 5).
 
-   Versão inicial pedida nesta etapa: confere e-mail e senha com os usuários
-   de teste e devolve os dados do usuário com o perfil, sem a senha. Ainda não
-   há token nem sessão; o controle de permissões por perfil fica para as
-   próximas etapas.
+   Reunião 4: confere e-mail e senha e devolve os dados do usuário com o
+   perfil, sem a senha.
+   Reunião 5: a resposta de sucesso passa a trazer também um token de sessão
+   (seguranca/token.ts). A tela guarda o token e o envia nas próximas
+   requisições, o que mantém o usuário autenticado ao navegar entre as telas.
+   GET /sessao confere esse token e devolve quem está logado.
 
    As validações da tela (js/login.js) não substituem as daqui: a API recusa
    dados inválidos mesmo quando a requisição não vem da tela.
 
-   Respostas:
-     200  credenciais corretas -> { mensagem, usuario: { id, nome, email, perfil } }
+   Respostas do POST /login:
+     200  credenciais corretas -> { mensagem, token, expiraEm, usuario: { id, nome, email, perfil } }
      400  corpo ausente, campo obrigatório vazio, tipo errado ou e-mail malformado
      401  e-mail não cadastrado ou senha errada (a mesma mensagem para os dois)
      405  qualquer outro método em /login
+
+   Respostas do GET /sessao (cabeçalho Authorization: Bearer <token>):
+     200  { usuario: { id, nome, email, perfil } }
+     401  sem token, token adulterado ou vencido
    ========================================================================== */
 
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { Router, type Request, type Response } from 'express';
 import { buscarUsuarioPorEmail, semSenha } from '../repositories/usuarios.repository.js';
+import { exigirLogin, usuarioLogado } from '../seguranca/autenticacao.js';
+import { emitirToken } from '../seguranca/token.js';
 
 const rotas = Router();
 
@@ -115,9 +123,14 @@ rotas.post('/login', async (req: Request, res: Response) => {
     return;
   }
 
-  // 6) Sucesso: dados do usuário e perfil, sem a senha.
+  // 6) Sucesso: dados do usuário e perfil, sem a senha, e o token de sessão
+  //    (Reunião 5) que a tela envia nas requisições seguintes.
+  const { token, expiraEm } = emitirToken(usuario.id);
+
   res.status(200).json({
     mensagem: 'Login realizado com sucesso.',
+    token,
+    expiraEm: expiraEm.toISOString(),
     usuario: semSenha(usuario)
   });
 });
@@ -126,6 +139,21 @@ rotas.post('/login', async (req: Request, res: Response) => {
 rotas.all('/login', (_req: Request, res: Response) => {
   res.set('Allow', 'POST');
   res.status(405).json({ erro: 'Método não permitido. Use POST /login.' });
+});
+
+/**
+ * GET /sessao (Reunião 5)
+ * As telas chamam ao abrir: confirma que o token guardado no navegador ainda
+ * vale e devolve o usuário atualizado. Com 401, a tela volta para o Login.
+ */
+rotas.get('/sessao', exigirLogin, (_req: Request, res: Response) => {
+  res.status(200).json({ usuario: usuarioLogado(res) });
+});
+
+/** Outros métodos em /sessao: 405 com o cabeçalho Allow. */
+rotas.all('/sessao', (_req: Request, res: Response) => {
+  res.set('Allow', 'GET, HEAD');
+  res.status(405).json({ erro: 'Método não permitido. Use GET /sessao.' });
 });
 
 export default rotas;
