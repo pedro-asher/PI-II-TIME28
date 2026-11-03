@@ -2,7 +2,8 @@
    Autor: Thiago V Cosmo
    Arquivo: js/login.js
    Tela: Login (html/login.html) — DevTrack | PI-II-TIME28
-   Objetivo: validações de formulário em JavaScript (Reunião 3, item 2.1).
+   Objetivo: validações de formulário em JavaScript (Reunião 3, item 2.1) e
+   integração com a API (Reunião 5, item 2.2 — Aluno 1).
 
    O que este arquivo faz:
    - valida campos obrigatórios (e-mail e senha) antes do envio;
@@ -21,8 +22,16 @@
    sentido para a tela". Esses três itens aparecem nas telas de Cadastro de
    Demanda e Detalhes, que têm tipo, prioridade, prazo e horas.
 
-   Observação: enquanto o servidor Node não estiver integrado, o envio é
-   apenas simulado (ver função aoEnviar, no final do arquivo).
+   Reunião 5 — integração com o backend (ver função aoEnviar):
+   - com os campos válidos, envia e-mail e senha para POST /login;
+   - 200: guarda a sessão (js/sessao.js) e abre o Dashboard, ou a tela que o
+     usuário tentou abrir antes de entrar (?retorno=);
+   - 400: mostra a mensagem da API no campo indicado em "campos";
+   - 401: mostra "E-mail ou senha inválidos." no alerta da tela;
+   - servidor fora do ar: mostra o aviso de conexão no mesmo alerta.
+   As validações daqui continuam: evitam ida ao servidor com dado errado,
+   mas não substituem as do servidor (backend/src/routes/login.routes.ts).
+   Depende de js/sessao.js, carregado antes no <head> do login.html.
    ========================================================================== */
 
 (function () {
@@ -203,9 +212,9 @@
   }
 
   /* ------------------------------------------------------------------
-     6) FEEDBACK DE SUCESSO
-     Enquanto não existe back-end, o caso válido precisa de retorno visível
-     para a demonstração.
+     6) FEEDBACK DE SUCESSO E ALERTA GERAL
+     Sucesso: login aceito (ou saída do sistema). Alerta: erro que não é de
+     um campo só (credenciais, servidor fora do ar, sessão expirada).
      ------------------------------------------------------------------ */
 
   function elementoDeSucesso(formulario) {
@@ -232,21 +241,68 @@
     elementoDeSucesso(formulario).hidden = true;
   }
 
+  /* O alerta #erro-credenciais já existe no HTML. O texto vem da API, para a
+     tela mostrar exatamente o motivo devolvido pelo servidor. */
+  function mostrarAlerta(texto) {
+    var alerta = document.getElementById('erro-credenciais');
+    if (!alerta) { return; }
+    var spanTexto = document.getElementById('erro-credenciais-texto') ||
+      alerta.querySelectorAll('span')[1];
+    if (spanTexto) { spanTexto.textContent = texto; }
+    alerta.hidden = false;
+  }
+
+  function esconderAlerta() {
+    var alerta = document.getElementById('erro-credenciais');
+    if (alerta) { alerta.hidden = true; }
+  }
+
   /* ------------------------------------------------------------------
-     7) LIGAÇÃO COM A PÁGINA
+     7) RETORNO DE OUTRAS TELAS (parâmetros da URL)
+     js/sessao.js manda para cá com ?motivo=expirada (token vencido) ou
+     ?motivo=saiu (botão Sair), e com ?retorno=<tela> para voltar depois.
+     ------------------------------------------------------------------ */
+
+  function parametro(nome) {
+    var resultado = new RegExp('[?&]' + nome + '=([^&#]*)').exec(window.location.search);
+    if (!resultado) { return null; }
+    try {
+      return decodeURIComponent(resultado[1].replace(/\+/g, ' '));
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /** Tela que abre depois do login: a de retorno (se for segura) ou o Dashboard. */
+  function destinoDepoisDoLogin() {
+    return window.DevTrack.sessao.destinoSeguro(parametro('retorno'));
+  }
+
+  /* ------------------------------------------------------------------
+     8) LIGAÇÃO COM A PÁGINA
      ------------------------------------------------------------------ */
 
   function iniciar() {
     var formulario = document.querySelector('.login__formulario');
     if (!formulario) { return; }
 
+    // Já autenticado (ex.: voltou pelo histórico do navegador): não pede o
+    // login de novo, segue direto para o sistema.
+    if (window.DevTrack && window.DevTrack.sessao.obter()) {
+      window.location.replace(destinoDepoisDoLogin());
+      return;
+    }
+
+    var motivo = parametro('motivo');
+    if (motivo === 'expirada') {
+      mostrarAlerta('Sua sessão expirou. Entre novamente para continuar.');
+    } else if (motivo === 'saiu') {
+      mostrarSucesso(formulario, 'Você saiu do sistema.');
+    }
+
     // Desliga as bolhas nativas do navegador: as mensagens passam a ser
     // as nossas, em português e iguais em todos os navegadores.
     formulario.setAttribute('novalidate', 'novalidate');
-
-    // Alerta genérico de credenciais que já existe no HTML (uso futuro,
-    // quando o servidor responder "e-mail ou senha inválidos").
-    var alertaCredenciais = document.getElementById('erro-credenciais');
 
     CAMPOS.forEach(function (campo) {
       var input = document.getElementById(campo.id);
@@ -275,8 +331,11 @@
       // estiver válido. É isto que bloqueia o submit com campo inválido.
       evento.preventDefault();
 
+      // Um envio já em andamento: ignora cliques repetidos no Entrar.
+      if (formulario.getAttribute('aria-busy') === 'true') { return; }
+
       esconderSucesso(formulario);
-      if (alertaCredenciais) { alertaCredenciais.hidden = true; }
+      esconderAlerta();
 
       var primeiroInvalido = validarFormulario();
 
@@ -289,11 +348,86 @@
     });
   }
 
-  /* Caso válido. Quando o servidor Node estiver no ar, é aqui que entra o
-     envio real (fetch para a rota de login) e o tratamento da resposta. */
+  /* ------------------------------------------------------------------
+     9) ENVIO PARA A API (Reunião 5)
+     ------------------------------------------------------------------ */
+
+  /* Trava o botão durante o envio: evita login duplicado e mostra que algo
+     está acontecendo enquanto o servidor responde. */
+  function marcarEnviando(formulario, enviando) {
+    var botao = formulario.querySelector('button[type="submit"]');
+    formulario.setAttribute('aria-busy', enviando ? 'true' : 'false');
+    if (!botao) { return; }
+    if (!botao.getAttribute('data-texto-original')) {
+      botao.setAttribute('data-texto-original', botao.textContent.trim());
+    }
+    botao.disabled = enviando;
+    botao.textContent = enviando ? 'Entrando...' : botao.getAttribute('data-texto-original');
+  }
+
+  /* Caso válido: envia e-mail e senha para POST /login. */
   function aoEnviar(formulario) {
-    mostrarSucesso(formulario, 'Dados validados com sucesso. Enviando para o servidor...');
-    console.log('[login] Formulário válido — pronto para enviar ao servidor.');
+    var inputEmail = document.getElementById('email');
+    var inputSenha = document.getElementById('senha');
+
+    if (!window.DevTrack) {
+      mostrarAlerta('Erro ao carregar a tela (js/sessao.js). Recarregue a página.');
+      return;
+    }
+
+    marcarEnviando(formulario, true);
+
+    window.DevTrack.api('/login', {
+      metodo: 'POST',
+      autenticar: false,
+      corpo: { email: inputEmail.value.trim(), senha: inputSenha.value }
+    })
+      .then(function (resposta) {
+        if (!window.DevTrack.sessao.salvar(resposta)) {
+          marcarEnviando(formulario, false);
+          mostrarAlerta('O navegador bloqueou o armazenamento local. ' +
+            'Libere os dados do site (ou saia da janela anônima) para entrar.');
+          return;
+        }
+        mostrarSucesso(formulario, 'Bem-vindo(a), ' + resposta.usuario.nome + '! Abrindo o sistema...');
+        window.location.assign(destinoDepoisDoLogin());
+      })
+      .catch(function (erro) {
+        marcarEnviando(formulario, false);
+        tratarErroDoLogin(erro, inputEmail, inputSenha);
+      });
+  }
+
+  /* Exibe o erro devolvido pela API no lugar certo da tela. */
+  function tratarErroDoLogin(erro, inputEmail, inputSenha) {
+    var mensagem = erro && erro.mensagem ? erro.mensagem : 'Não foi possível entrar. Tente novamente.';
+
+    // 400 com "campos": a API diz qual campo está errado -> mensagem no campo.
+    if (erro && erro.status === 400 && erro.campos && erro.campos.length > 0) {
+      var primeiro = null;
+      erro.campos.forEach(function (nome) {
+        var input = nome === 'email' ? inputEmail : (nome === 'senha' ? inputSenha : null);
+        if (!input) { return; }
+        mostrarErro(input, mensagem);
+        if (!primeiro) { primeiro = input; }
+      });
+      if (primeiro) {
+        primeiro.focus();
+        return;
+      }
+    }
+
+    // 401: credenciais recusadas. Mantém o e-mail, limpa a senha para nova
+    // tentativa e leva o foco até ela.
+    if (erro && erro.status === 401) {
+      mostrarAlerta(mensagem);
+      inputSenha.value = '';
+      inputSenha.focus();
+      return;
+    }
+
+    // Demais casos (400 sem campo, servidor fora do ar, 500): alerta geral.
+    mostrarAlerta(mensagem);
   }
 
   // O script usa defer no HTML, mas a checagem abaixo garante o
