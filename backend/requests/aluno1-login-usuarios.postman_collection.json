@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "DevTrack — Aluno 1: POST /login e GET /usuarios (Reunião 4)",
-    "description": "Autor: Thiago V Cosmo — PI-II-TIME28.\n\nRequisições da parte individual do Aluno 1 (tela de Login), com situações válidas e de erro.\nSuba o servidor (cd backend && npm start) e rode a coleção inteira: cada requisição confere o código HTTP esperado.\n\nA variável baseUrl aponta para http://localhost:3000. Usuários de teste: ver backend/README.md.",
+    "name": "DevTrack — Aluno 1: POST /login, GET /sessao e GET /usuarios (Reuniões 4 e 5)",
+    "description": "Autor: Thiago V Cosmo — PI-II-TIME28.\n\nRequisições da parte individual do Aluno 1 (tela de Login), com situações válidas e de erro.\nReunião 5: o login de sucesso guarda o token na variável {{token}}, usada pelas requisições de GET /sessao. Rode a coleção em ordem.\nSuba o servidor (cd backend && npm start) e rode a coleção inteira: cada requisição confere o código HTTP esperado.\n\nA variável baseUrl aponta para http://localhost:3000. Usuários de teste: ver backend/README.md.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -19,7 +19,10 @@
                   "pm.test('Status 200', () => pm.response.to.have.status(200));",
                   "const corpo = pm.response.json();",
                   "pm.test('Perfil Administrador', () => pm.expect(corpo.usuario.perfil).to.eql('Administrador'));",
-                  "pm.test('Senha não é devolvida', () => pm.expect(corpo.usuario).to.not.have.property('senha'));"
+                  "pm.test('Senha não é devolvida', () => pm.expect(corpo.usuario).to.not.have.property('senha'));",
+                  "pm.test('Devolve token de sessão', () => pm.expect(corpo.token).to.be.a('string').and.to.include('.'));",
+                  "pm.test('Devolve validade do token', () => pm.expect(Date.parse(corpo.expiraEm)).to.be.above(Date.now()));",
+                  "pm.collectionVariables.set('token', corpo.token);"
                 ]
               }
             }
@@ -483,6 +486,110 @@
       ]
     },
     {
+      "name": "GET /sessao — token do login (Reunião 5)",
+      "item": [
+        {
+          "name": "[200] Sessão válida (token do login do Administrador)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const corpo = pm.response.json();",
+                  "pm.test('Usuário da sessão', () => pm.expect(corpo.usuario.perfil).to.eql('Administrador'));",
+                  "pm.test('Senha não é devolvida', () => pm.expect(corpo.usuario).to.not.have.property('senha'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessao"
+              ]
+            },
+            "description": "Usa o token salvo pelo primeiro login da coleção."
+          }
+        },
+        {
+          "name": "[401] Sem token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Mensagem de erro', () => pm.expect(pm.response.json().erro).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sessao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessao"
+              ]
+            },
+            "description": "Sem o cabeçalho Authorization."
+          }
+        },
+        {
+          "name": "[401] Token adulterado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('Mensagem de sessão inválida', () => pm.expect(pm.response.json().erro).to.include('Sessão inválida'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}x"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessao"
+              ]
+            },
+            "description": "Assinatura alterada: o servidor recusa."
+          }
+        }
+      ]
+    },
+    {
       "name": "GET /usuarios",
       "item": [
         {
@@ -631,6 +738,10 @@
       "key": "baseUrl",
       "value": "http://localhost:3000",
       "type": "string"
+    },
+    {
+      "key": "token",
+      "value": ""
     }
   ]
 }

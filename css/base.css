@@ -257,6 +257,61 @@ textarea:hover {
   white-space: nowrap;
 }
 
+/* ============================================================
+   8. SESSÃO DO USUÁRIO (Reunião 5 — js/sessao.js)
+   Identificação de quem está logado, montada pelo js/sessao.js:
+   - telas com menu (<header><nav>): .sessao-usuario entra no menu;
+   - telas sem menu (Cadastro, Detalhes): .barra-sessao fina no topo.
+   ============================================================ */
+.sessao-usuario {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--esp-2);
+  color: var(--cor-texto);
+  font-size: var(--texto-sm);
+}
+
+.sessao-usuario__nome {
+  font-weight: 600;
+}
+
+/* Perfil em "etiqueta": deixa claro com qual permissão a pessoa está */
+.sessao-usuario__perfil {
+  padding: 0 var(--esp-2);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-sm);
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-xs);
+  white-space: nowrap;
+}
+
+.barra-sessao {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--esp-4);
+  padding: var(--esp-2) var(--esp-4);
+  background-color: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-borda);
+  font-family: var(--fonte-base);
+}
+
+/* Visual de link, semântica de botão (ação, não navegação) */
+.barra-sessao__sair {
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--cor-acento-claro);
+  font: inherit;
+  font-size: var(--texto-sm);
+  cursor: pointer;
+}
+
+.barra-sessao__sair:hover {
+  text-decoration: underline;
+}
+
 /* Respeita quem prefere menos animação */
 @media (prefers-reduced-motion: reduce) {
   * {

@@ -11,6 +11,13 @@
 
    Reunião 4: corpo com JSON malformado passa a responder 400 (dados
    inválidos) em vez de cair no 500 do tratador de erros.
+
+   Reunião 5 (integração frontend/backend):
+   - o servidor também entrega as telas: html/, css/ e js/ da raiz do
+     repositório ficam em http://localhost:3000/html/login.html etc. Tela e
+     API na mesma origem = o fetch funciona sem configuração extra;
+   - CORS para origens locais (Live Server, arquivo aberto direto), em
+     seguranca/cors.ts.
    ========================================================================== */
 
 import express, {
@@ -20,7 +27,16 @@ import express, {
   type Response
 } from 'express';
 
+import path from 'node:path';
 import rotas from './routes/index.routes.js';
+import { cors } from './seguranca/cors.js';
+
+/**
+ * Raiz do repositório, onde ficam as pastas do frontend. Calculada a partir
+ * deste arquivo depois de compilado (backend/dist/app.js -> ../../), então
+ * funciona de qualquer pasta em que o npm start for rodado.
+ */
+const RAIZ_FRONTEND = path.resolve(__dirname, '..', '..');
 
 /**
  * Erro com status 4xx é falha de quem chamou a API, não do servidor. É o que
@@ -44,8 +60,22 @@ export function criarApp(): Application {
   // Não anunciar a tecnologia do servidor no cabeçalho HTTP.
   app.disable('x-powered-by');
 
+  // CORS para as telas abertas fora do servidor (antes de tudo, para
+  // responder também a pré-verificação OPTIONS).
+  app.use(cors);
+
   // Leitura de corpo JSON — já deixa pronto para os POST das próximas etapas.
   app.use(express.json());
+
+  // Telas do sistema. Só as três pastas do frontend são publicadas: o resto
+  // do repositório (backend/src, README, .git...) não fica acessível.
+  // /html sozinho leva direto para a tela de Login.
+  app.get(['/html', '/html/'], (_req: Request, res: Response) => {
+    res.redirect('/html/login.html');
+  });
+  for (const pasta of ['html', 'css', 'js']) {
+    app.use('/' + pasta, express.static(path.join(RAIZ_FRONTEND, pasta)));
+  }
 
   // Rotas da aplicação.
   app.use(rotas);

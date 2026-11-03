@@ -3,7 +3,9 @@
 Servidor do **Sistema de Acompanhamento de Demandas de Desenvolvimento** (PI-II-TIME28).
 A estrutura inicial veio da **Reunião 3, item 2.2** (ambiente Node configurado e servidor
 básico executando localmente). Na **Reunião 4**, o servidor passou a responder as primeiras
-rotas GET e POST da API, com os dados de teste em memória.
+rotas GET e POST da API, com os dados de teste em memória. Na **Reunião 5**, as telas
+passaram a consumir a API: o servidor também entrega o frontend e o login mantém o
+usuário autenticado entre as telas (ver [Sessão e integração das telas](#sessão-e-integração-das-telas-reunião-5)).
 
 ## Stack
 
@@ -41,6 +43,11 @@ A saída esperada:
 
 Abra <http://localhost:3000> no navegador. Para encerrar, `Ctrl+C`.
 
+**Para usar o sistema**, com o servidor no ar, abra a tela de Login:
+<http://localhost:3000/html/login.html> (ou só <http://localhost:3000/html>). O próprio
+servidor entrega as pastas `html/`, `css/` e `js/` da raiz do repositório, então tela e API
+ficam no mesmo endereço. Entre com um dos [usuários de teste](#dados-de-teste).
+
 ### Scripts disponíveis
 
 | Comando | O que faz |
@@ -68,13 +75,15 @@ subir numa porta inesperada.
 |---|---|---|
 | GET | `/` | identificação do sistema, ambiente, porta, versão do Node e horário de início |
 | GET | `/api/status` | health check: `status`, tempo no ar e horário |
-| POST | `/login` | confere e-mail e senha e devolve o usuário com o perfil, sem a senha |
+| POST | `/login` | confere e-mail e senha e devolve o usuário com o perfil (sem a senha) e o token de sessão |
+| GET | `/sessao` | confere o token (`Authorization: Bearer <token>`) e devolve quem está logado |
 | GET | `/usuarios` | lista os usuários pré-cadastrados, sem a senha (filtro opcional `?perfil=`) |
 | GET | `/demandas/:id` | todos os dados de uma demanda, com o nome do projeto e do responsável |
 | GET | `/demandas/:id/comentarios` | comentários da demanda |
 | POST | `/demandas/:id/comentarios` | registra um comentário (data e hora colocadas pelo servidor) |
 | GET | `/feriados` | feriados nacionais do ano (`?ano=`, padrão: ano atual), via BrasilAPI |
 | GET | `/feriados/verificar` | diz se a data (`?data=AAAA-MM-DD`) é feriado, fim de semana ou dia útil |
+| GET | `/html/*`, `/css/*`, `/js/*` | arquivos das telas (frontend) |
 | — | qualquer outra | `404` em JSON |
 
 Exemplo de `GET /`:
@@ -102,7 +111,7 @@ Rota da tela de Login (Aluno 1). Corpo da requisição em JSON:
 
 | Situação | Código | Corpo da resposta |
 |---|---|---|
-| credenciais corretas | `200` | `{ "mensagem": "Login realizado com sucesso.", "usuario": { "id": 4, "nome": "Lucas Ferreira", "email": "lucas.ferreira@puccampinas.edu.br", "perfil": "Membro da Equipe" } }` |
+| credenciais corretas | `200` | `{ "mensagem": "Login realizado com sucesso.", "token": "eyJpZCI6NCwi...", "expiraEm": "2026-11-03T08:50:11.447Z", "usuario": { "id": 4, "nome": "Lucas Ferreira", "email": "lucas.ferreira@puccampinas.edu.br", "perfil": "Membro da Equipe" } }` |
 | campo obrigatório ausente | `400` | `{ "erro": "Campo obrigatório ausente: senha.", "campos": ["senha"] }` |
 | corpo ausente, tipo errado, e-mail ou JSON malformado | `400` | `{ "erro": "E-mail em formato inválido.", "campos": ["email"] }` (a mensagem diz o problema) |
 | e-mail não cadastrado ou senha errada | `401` | `{ "erro": "E-mail ou senha inválidos." }` |
@@ -111,8 +120,19 @@ Rota da tela de Login (Aluno 1). Corpo da requisição em JSON:
 A senha nunca volta na resposta. O e-mail é comparado sem espaços nas pontas e sem
 diferenciar maiúsculas; a senha, exatamente como foi digitada. O `401` usa a mesma
 mensagem para e-mail inexistente e senha errada, para a API não revelar quais e-mails
-estão cadastrados. Nesta etapa não há token nem sessão: o controle de permissões por
-perfil vem nas próximas.
+estão cadastrados. O `token` vale 8 horas e é o que mantém o usuário autenticado nas
+outras telas (seção seguinte).
+
+### GET /sessao
+
+Usada pelas telas ao abrir, para confirmar que a sessão guardada no navegador ainda vale.
+Cabeçalho `Authorization: Bearer <token>` (o `token` do `POST /login`).
+
+| Situação | Código | Corpo da resposta |
+|---|---|---|
+| token válido | `200` | `{ "usuario": { "id": 4, "nome": "Lucas Ferreira", "email": "...", "perfil": "Membro da Equipe" } }` |
+| sem token | `401` | `{ "erro": "Faça login para continuar." }` |
+| token adulterado, vencido ou de usuário removido | `401` | `{ "erro": "Sessão inválida ou expirada. Faça login novamente." }` |
 
 ### GET /usuarios
 
@@ -156,6 +176,66 @@ Bruno. Feriados nacionais buscados na [BrasilAPI](https://brasilapi.com.br/). O 
 | 502 | BrasilAPI fora do ar |
 
 Testes: `requests/feriados.http`.
+## Sessão e integração das telas (Reunião 5)
+
+Parte do Aluno 1: a tela de Login envia e-mail e senha para `POST /login` e o sistema
+mantém o usuário autenticado ao navegar.
+
+**Como funciona**
+
+1. `js/login.js` valida os campos (Reunião 3) e envia para `POST /login`. Os erros da API
+   aparecem na tela: `400` na linha do campo indicado em `campos`, `401` no alerta do
+   cartão, servidor fora do ar no mesmo alerta.
+2. No `200`, a resposta (token + usuário) fica guardada no navegador e a tela abre o
+   Dashboard — ou a tela que a pessoa tentou abrir antes de entrar (`?retorno=`).
+3. `js/sessao.js`, incluído no `<head>` de **todas** as telas, faz o resto: sem sessão,
+   volta para o Login; com sessão, mostra o usuário e o perfil no cabeçalho, liga o
+   **Sair** e confere o token em `GET /sessao`. Token vencido ou inválido → volta ao Login
+   com o aviso "Sua sessão expirou".
+
+O token é assinado com HMAC-SHA256 (`src/seguranca/token.ts`, sem biblioteca externa):
+alterar o id ou a validade no navegador invalida a assinatura. O segredo vem da variável
+`SESSAO_SEGREDO` (mínimo 32 caracteres); sem ela, o servidor sorteia um ao subir, e
+reiniciar o servidor encerra as sessões abertas.
+
+**Para as outras telas (Alunos 2 a 5)** — chamar a API pelo `DevTrack.api()`, que já
+monta o endereço, envia o token e transforma qualquer resposta de erro em uma mensagem
+para exibir ao usuário:
+
+```js
+DevTrack.api('/demandas?status=Aberta')
+  .then(function (dados) { /* desenhar a tela com dados.demandas */ })
+  .catch(function (erro) { mostrarMensagem(erro.mensagem); }); // 400, 403, 404, servidor fora...
+
+DevTrack.api('/demandas', { metodo: 'POST', corpo: { titulo: '...' } });
+
+DevTrack.sessao.usuario(); // { id, nome, email, perfil } de quem está logado
+```
+
+O perfil também fica em `<html data-perfil="administrador | lider-de-projeto | membro-da-equipe">`,
+útil para esconder botões que o perfil não pode usar.
+
+No backend, as rotas que precisam saber **quem** fez a ação (permissões, histórico de
+alterações) usam os middlewares de `src/seguranca/autenticacao.ts`:
+
+```ts
+import { exigirLogin, exigirPerfil, usuarioLogado } from '../seguranca/autenticacao.js';
+
+rotas.patch('/demandas/:id', exigirLogin, exigirPerfil('Administrador', 'Líder de Projeto'),
+  async (req, res) => {
+    const quemAlterou = usuarioLogado(res); // { id, nome, email, perfil }
+  });
+```
+
+`exigirLogin` responde `401` sem token válido; `exigirPerfil` responde `403` quando o perfil
+não tem permissão. As rotas atuais continuam abertas; cada responsável liga a proteção na
+sua rota.
+
+**Abrindo as telas de outro jeito.** Pelo servidor (`http://localhost:3000/html/...`) é o
+caminho recomendado. Pelo Live Server do VS Code (porta 5500) ou abrindo o arquivo direto
+também funciona: a API fica em `http://localhost:3000` e libera o CORS só para origens
+locais (`src/seguranca/cors.ts`). Para outro endereço de API, defina
+`window.DEVTRACK_API_URL` antes de carregar `js/sessao.js`.
 
 ## Dados de teste
 
@@ -186,7 +266,7 @@ situações válidas e de erro:
 
 | Coleção | Rotas |
 |---|---|
-| `requests/aluno1-login-usuarios.postman_collection.json` | `POST /login`, `GET /usuarios` |
+| `requests/aluno1-login-usuarios.postman_collection.json` | `POST /login`, `GET /sessao`, `GET /usuarios` |
 | `requests/aluno5-detalhes-comentarios.postman_collection.json` | `GET /demandas/:id`, `GET` e `POST /demandas/:id/comentarios` |
 
 Importe no **Postman** (*Import*), no **Insomnia** (*Import → From File*) ou no
@@ -223,9 +303,10 @@ backend/
     ├── types/              tipos compartilhados (ex.: usuario.ts)
     ├── data/               dados de teste em memória (ex.: usuarios.ts)
     ├── repositories/       acesso aos dados: é a camada que o banco vai substituir
+    ├── seguranca/          token de sessão, middlewares de login/perfil e CORS
     └── routes/
         ├── index.routes.ts rotas de verificação + registro das rotas de cada tela
-        ├── login.routes.ts POST /login
+        ├── login.routes.ts POST /login e GET /sessao
         └── usuarios.routes.ts  GET /usuarios
 ```
 
@@ -237,8 +318,7 @@ em testes automatizados sem abrir nenhuma porta.
 
 ## Próximas etapas
 
-- Ligar a tela de Login ao `POST /login` (hoje o envio ainda é simulado em `js/login.js`).
-- CORS, quando o frontend passar a chamar a API do navegador.
 - Banco de dados relacional no lugar dos dados em memória (troca só `repositories/`),
   com a senha guardada como hash.
-- Token ou sessão após o login e controle de permissões por perfil.
+- Ligar `exigirLogin`/`exigirPerfil` nas rotas de alteração de demandas, conforme as
+  permissões de cada perfil do Documento de Visão.
