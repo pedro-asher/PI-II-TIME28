@@ -48,6 +48,10 @@ export async function usuarioExiste(id: number): Promise<boolean> {
   return usuarios.some((usuario) => usuario.id === id);
 }
 
+export async function buscarDemandaParaEdicao(id: number): Promise<Demanda | undefined> {
+  return demandas.find((registro) => registro.id === id);
+}
+
 export async function criarDemanda(novaDemanda: NovaDemanda): Promise<Demanda> {
   const agora = new Date().toISOString();
   const demanda: Demanda = {

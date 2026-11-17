@@ -6,12 +6,16 @@
 
 import { Router, type Request, type Response } from 'express';
 import {
+  buscarDemandaParaEdicao,
   atualizarDemanda,
   criarDemanda,
   listarProjetos,
   resolverProjetoId,
   usuarioExiste
 } from '../repositories/cadastro.repository.js';
+import { ErroFonteFeriados, verificarData } from '../repositories/feriados.repository.js';
+import { registrarHistorico } from '../repositories/historico.repository.js';
+import { exigirLogin, usuarioLogado } from '../seguranca/autenticacao.js';
 import { PRIORIDADES, TIPOS, type Prioridade, type Tipo } from '../types/demanda.js';
 
 const rotas = Router();
@@ -32,6 +36,25 @@ function prazoValido(valor: unknown): valor is string {
 
   const data = new Date(`${valor}T00:00:00.000Z`);
   return !Number.isNaN(data.getTime()) && data.toISOString().slice(0, 10) === valor;
+}
+
+async function prazoNaoEhFeriado(prazo: string, res: Response): Promise<boolean> {
+  try {
+    const verificacao = await verificarData(prazo);
+    if (verificacao.feriado) {
+      res.status(400).json({
+        erro: `O prazo ${prazo} cai no feriado "${verificacao.nome}". Escolha um dia que não seja feriado.`
+      });
+      return false;
+    }
+    return true;
+  } catch (erro) {
+    if (erro instanceof ErroFonteFeriados) {
+      res.status(502).json({ erro: 'Não foi possível validar o prazo porque o serviço de feriados está indisponível.' });
+      return false;
+    }
+    throw erro;
+  }
 }
 
 rotas.get('/projetos', async (_req: Request, res: Response) => {
@@ -86,6 +109,9 @@ rotas.post('/demandas', async (req: Request, res: Response) => {
       res.status(400).json({ erro: 'O prazo deve ser uma data válida no formato AAAA-MM-DD.' });
       return;
     }
+    if (!(await prazoNaoEhFeriado(dados.prazo, res))) {
+      return;
+    }
     prazoFinalizacao = dados.prazo;
   }
 
@@ -102,8 +128,8 @@ rotas.post('/demandas', async (req: Request, res: Response) => {
   res.status(201).json(demanda);
 });
 
-// PATCH /demandas/:id altera somente responsável, prioridade e prazo.
-rotas.patch('/demandas/:id', async (req: Request, res: Response) => {
+// Atualiza os campos editáveis; autenticação identifica o autor do histórico.
+async function atualizarDemandaRota(req: Request, res: Response): Promise<void> {
   const id = paraId(req.params.id);
   if (id === undefined) {
     res.status(400).json({ erro: 'Informe um ID numérico válido para a demanda.' });
@@ -142,8 +168,23 @@ rotas.patch('/demandas/:id', async (req: Request, res: Response) => {
       res.status(400).json({ erro: 'O prazo deve ser uma data válida no formato AAAA-MM-DD ou null.' });
       return;
     }
+    if (!(await prazoNaoEhFeriado(dados.prazoFinalizacao, res))) {
+      return;
+    }
     prazoFinalizacao = dados.prazoFinalizacao;
   }
+
+  const demandaAtual = await buscarDemandaParaEdicao(id);
+  if (demandaAtual === undefined) {
+    res.status(404).json({ erro: 'Demanda não encontrada.' });
+    return;
+  }
+
+  const valoresAnteriores = {
+    responsavelId: demandaAtual.responsavelId,
+    prioridade: demandaAtual.prioridade,
+    prazoFinalizacao: demandaAtual.prazoFinalizacao
+  };
 
   const demanda = await atualizarDemanda(id, {
     responsavelId,
@@ -151,12 +192,32 @@ rotas.patch('/demandas/:id', async (req: Request, res: Response) => {
     prazoFinalizacao
   });
 
-  if (demanda === undefined) {
-    res.status(404).json({ erro: 'Demanda não encontrada.' });
-    return;
+  const alteracoes = [
+    {
+      campo: 'responsável',
+      anterior: valoresAnteriores.responsavelId === null ? null : String(valoresAnteriores.responsavelId),
+      novo: responsavelId === null ? null : String(responsavelId)
+    },
+    { campo: 'prioridade', anterior: valoresAnteriores.prioridade, novo: dados.prioridade },
+    { campo: 'prazo', anterior: valoresAnteriores.prazoFinalizacao, novo: prazoFinalizacao }
+  ];
+
+  for (const alteracao of alteracoes) {
+    if (alteracao.anterior !== alteracao.novo) {
+      await registrarHistorico({
+        demandaId: id,
+        usuarioId: usuarioLogado(res).id,
+        campo: alteracao.campo,
+        valorAnterior: alteracao.anterior,
+        valorNovo: alteracao.novo
+      });
+    }
   }
 
   res.status(200).json(demanda);
-});
+}
+
+rotas.put('/demandas/:id', exigirLogin, atualizarDemandaRota);
+rotas.patch('/demandas/:id', exigirLogin, atualizarDemandaRota);
 
 export default rotas;
