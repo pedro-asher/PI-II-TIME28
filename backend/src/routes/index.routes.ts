@@ -8,9 +8,12 @@
 
    As rotas de negócio ficam cada uma em seu próprio arquivo dentro desta
    pasta e são registradas no fim deste arquivo (Reunião 4).
+
+   Reunião 5: GET /api/status/banco confere a conexão com o Oracle.
    ========================================================================== */
 
 import { Router, type Request, type Response } from 'express';
+import { explicarErroBanco, verificarBanco } from '../config/database.js';
 import { ambiente } from '../config/env.js';
 import rotasLogin from './login.routes.js';
 import rotasUsuarios from './usuarios.routes.js';
@@ -53,6 +56,22 @@ rotas.get('/api/status', (_req: Request, res: Response) => {
     tempoNoArSegundos: Math.floor(process.uptime()),
     horario: new Date().toISOString()
   });
+});
+
+/**
+ * GET /api/status/banco (Reunião 5)
+ * Confere a conexão com o Oracle: versão do servidor, usuário conectado,
+ * hora do banco e quantas linhas cada tabela do script tem. Serve para
+ * mostrar na apresentação que a API está ligada ao banco.
+ * Sem conexão: 503 com o motivo (ex.: fora da rede da PUC).
+ */
+rotas.get('/api/status/banco', async (_req: Request, res: Response) => {
+  try {
+    const situacao = await verificarBanco();
+    res.json({ banco: 'conectado', ...situacao });
+  } catch (erro) {
+    res.status(503).json({ banco: 'indisponível', erro: explicarErroBanco(erro) });
+  }
 });
 
 /* --------------------------------------------------------------------------

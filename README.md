@@ -26,8 +26,10 @@ O DevTrack centraliza as demandas de desenvolvimento de software de uma equipe, 
 
 - [Node.js 24](https://nodejs.org/) ou superior
 - [Git](https://git-scm.com/)
-- Acesso a um banco Oracle (usuário, senha e string de conexão)
-- <!-- TODO Thiago: confirmar se o driver precisa do Oracle Instant Client -->
+- Acesso a um banco Oracle (usuário, senha e string de conexão) — o da PUC só responde
+  com o computador conectado à rede da PUC
+- Não é preciso instalar o Oracle Instant Client: o driver `oracledb` roda no modo Thin
+  (exceções em [backend/README.md](backend/README.md#problemas-comuns))
 
 ## Instalação
 
@@ -51,15 +53,29 @@ No SQL Developer, abra o arquivo e execute com **F5** (Executar Script).
 
 ## Configuração da conexão
 
-Crie o arquivo `backend/.env`. Ele não vai para o Git.
+Copie o modelo `backend/.env.example` para `backend/.env` e preencha com o seu usuário
+Oracle. O `.env` não vai para o Git.
 
-<!-- TODO Thiago: conferir os nomes das variáveis em backend/src/config/env.ts -->
 ```env
 PORT=3000
 DB_USER=seu_usuario
-DB_PASSWORD=sua_senha
-DB_CONNECT_STRING=localhost:1521/XEPDB1
+DB_PASSWORD="sua_senha"
+DB_CONNECT_STRING=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=172.16.12.14)(PORT=1521))(CONNECT_DATA=(SID=XE)))
 ```
+
+- `DB_CONNECT_STRING` aponta para o Oracle da PUC: servidor `172.16.12.14`, porta `1521`,
+  SID `XE`. É um endereço da rede interna, então só conecta com o computador na rede da PUC.
+- Deixe a senha entre aspas: sem elas, tudo o que vem depois de um `#` é ignorado.
+
+Para conferir a conexão sem subir o servidor:
+
+```bash
+cd backend
+npm run db:testar
+```
+
+Ele mostra a versão do Oracle, o usuário conectado e quantas linhas cada tabela tem, ou
+explica o motivo da falha (rede, usuário e senha, SID, tabelas faltando).
 
 ## Como rodar
 
@@ -71,6 +87,7 @@ npm start       # compila e sobe o servidor
 ```
 
 Depois, acesse **http://localhost:3000/html/login.html** e entre com um usuário cadastrado no script SQL.
+Com o servidor no ar, **http://localhost:3000/api/status/banco** confirma a conexão com o Oracle.
 
 ## Estrutura de pastas
 

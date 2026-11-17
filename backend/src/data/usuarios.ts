@@ -17,6 +17,11 @@
      Nenhuma rota devolve este campo (ver semSenha em
      repositories/usuarios.repository.ts). Com o banco de dados, ele passa a
      guardar um hash e só a conferência do login muda.
+
+   Reunião 5: login, sessão e GET /usuarios passaram a ler a tabela usuarios
+   do Oracle, com a senha em hash bcrypt. Este array continua só porque os
+   repositórios que ainda leem dados em memória usam os nomes daqui. Pode
+   ser apagado quando todos estiverem no banco.
    ========================================================================== */
 
 import type { Usuario } from '../types/usuario.js';
