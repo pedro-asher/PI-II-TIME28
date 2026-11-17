@@ -12,7 +12,9 @@
     "prestart": "npm run build",
     "start": "node dist/server.js",
     "dev": "tsc && node --watch dist/server.js",
-    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "db:testar": "tsc && node dist/scripts/testar-conexao.js",
+    "senha:hash": "tsc && node dist/scripts/gerar-hash.js"
   },
   "keywords": [
     "pi-ii",
@@ -22,11 +24,14 @@
   "author": "Thiago V Cosmo",
   "license": "UNLICENSED",
   "dependencies": {
-    "express": "^5.2.1"
+    "bcryptjs": "^3.0.3",
+    "express": "^5.2.1",
+    "oracledb": "^26.0.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^24.13.6",
+    "@types/oracledb": "^26.0.1",
     "typescript": "^5.9.3"
   }
 }
