@@ -18,6 +18,10 @@
      API na mesma origem = o fetch funciona sem configuração extra;
    - CORS para origens locais (Live Server, arquivo aberto direto), em
      seguranca/cors.ts.
+
+   Reunião 5 (banco de dados): Oracle fora do ar, rede sem acesso ou senha
+   do banco recusada viram 503 com uma mensagem que a tela mostra ao
+   usuário, e o motivo técnico vai para o terminal (config/database.ts).
    ========================================================================== */
 
 import express, {
@@ -28,6 +32,7 @@ import express, {
 } from 'express';
 
 import path from 'node:path';
+import { ehFalhaDeConexao, explicarErroBanco } from './config/database.js';
 import rotas from './routes/index.routes.js';
 import { cors } from './seguranca/cors.js';
 
@@ -99,6 +104,14 @@ export function criarApp(): Application {
           ? 'JSON malformado no corpo da requisição.'
           : 'Requisição inválida.'
       });
+      return;
+    }
+
+    // O Express 5 entrega aqui o erro de qualquer rota async (ex.: o Oracle
+    // não respondeu na consulta). Não é defeito da API: o serviço está fora.
+    if (ehFalhaDeConexao(erro)) {
+      console.error('[DevTrack] Banco indisponível: ' + explicarErroBanco(erro));
+      res.status(503).json({ erro: 'Banco de dados indisponível no momento. Tente novamente em instantes.' });
       return;
     }
 
