@@ -4,6 +4,7 @@
    Projeto: DevTrack | PI-II-TIME28
    Objetivo: criar as tabelas do sistema no Oracle e inserir os dados
    iniciais (Reunião 5, item 2.1).
+   Alteração (Thiago V Cosmo): senhas dos usuários gravadas como hash bcrypt.
 
    Como usar: no SQL Developer, abra este arquivo e execute com F5
    (Executar Script), conectado no usuário Oracle da equipe.
@@ -33,7 +34,7 @@ CREATE TABLE usuarios (
   -- UNIQUE: dois usuários não podem ter o mesmo e-mail
   email   VARCHAR2(150) NOT NULL
           CONSTRAINT uq_usuarios_email UNIQUE,
-  -- senha de teste guardada como texto, igual aos dados em memória da Reunião 4
+  -- hash bcrypt da senha (60 caracteres), nunca a senha em texto
   senha   VARCHAR2(100) NOT NULL,
   -- CHECK: só aceita os 3 perfis do Documento de Visão
   perfil  VARCHAR2(30)  NOT NULL
@@ -132,16 +133,18 @@ CREATE TABLE historico (
 -- ==========================================================================
 
 -- 6) USUÁRIOS (ids 1 a 5)
+-- A senha vai como hash bcrypt (gerado com npm run senha:hash). Para entrar
+-- no sistema, use as senhas da tabela "Dados de teste" do backend/README.md.
 INSERT INTO usuarios (id, nome, email, senha, perfil)
-VALUES (1, 'Patrícia Nogueira', 'patricia.nogueira@puccampinas.edu.br', 'Patricia@2026', 'Administrador');
+VALUES (1, 'Patrícia Nogueira', 'patricia.nogueira@puccampinas.edu.br', '$2b$10$mylQJre35mifafDNnOp.VO7bUcKZkh.TlzU2C4gWiF03hm2jJDmwu', 'Administrador');
 INSERT INTO usuarios (id, nome, email, senha, perfil)
-VALUES (2, 'Rafael Martins', 'rafael.martins@puccampinas.edu.br', 'Rafael@2026', 'Líder de Projeto');
+VALUES (2, 'Rafael Martins', 'rafael.martins@puccampinas.edu.br', '$2b$10$8L/4P9JWdX6WqtSPaKcoEeph/Ooe7lF0NeF3/9IDhzVHmRr.LMx2S', 'Líder de Projeto');
 INSERT INTO usuarios (id, nome, email, senha, perfil)
-VALUES (3, 'Mariana Alves', 'mariana.alves@puccampinas.edu.br', 'Mariana@2026', 'Líder de Projeto');
+VALUES (3, 'Mariana Alves', 'mariana.alves@puccampinas.edu.br', '$2b$10$vtUIfWITGq9I8dR6hzhNVOQJKagvPc7eV88YGAebSn/sLmGCsbQTq', 'Líder de Projeto');
 INSERT INTO usuarios (id, nome, email, senha, perfil)
-VALUES (4, 'Lucas Ferreira', 'lucas.ferreira@puccampinas.edu.br', 'Lucas@2026', 'Membro da Equipe');
+VALUES (4, 'Lucas Ferreira', 'lucas.ferreira@puccampinas.edu.br', '$2b$10$NTS2sCaOrSfXvpfcUTn2w.qCb5eWFupF/U45Ut5OZ1WZ2F1LorHva', 'Membro da Equipe');
 INSERT INTO usuarios (id, nome, email, senha, perfil)
-VALUES (5, 'Camila Rodrigues', 'camila.rodrigues@puccampinas.edu.br', 'Camila@2026', 'Membro da Equipe');
+VALUES (5, 'Camila Rodrigues', 'camila.rodrigues@puccampinas.edu.br', '$2b$10$QzULnZk.FS2cfg7sgTv33Ov8nEJaZ6OtBisk5pQB.YryvnZxmyv0u', 'Membro da Equipe');
 
 -- 7) PROJETOS (ids 1 a 3)
 INSERT INTO projetos (id, nome) VALUES (1, 'Portal do Colaborador');
