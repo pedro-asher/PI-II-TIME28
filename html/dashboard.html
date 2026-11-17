@@ -3,312 +3,119 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard | DevTrack — Sistema de Acompanhamento de Demandas</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | DevTrack — Sistema de Acompanhamento de Demandas</title>
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/dashboard.css">
   <!-- Sessão do usuário (Reunião 5, Aluno 1 — js/sessao.js): sem login,
-       volta para a tela de Login; com login, mostra o usuário e liga o Sair. -->
+       volta para a tela de Login; com login, mostra o usuário e liga o Sair.
+       Também oferece DevTrack.api(), usado em js/dashboard.js. -->
   <script src="../js/sessao.js"></script>
 </head>
 <body>
-<header>
-<h2>Sistema de Acompanhamento de Demandas</h2>
-<nav>
-<a href="dashboard.html" aria-current="page">Dashboard</a>
-<a href="listagem-demandas.html">Demandas</a>
-<a href="#">Sair</a>
-</nav>
-</header>
+  <header>
+    <h2>Sistema de Acompanhamento de Demandas</h2>
+    <nav>
+      <a href="dashboard.html" aria-current="page">Dashboard</a>
+      <a href="listagem-demandas.html">Demandas</a>
+      <a href="#">Sair</a>
+    </nav>
+  </header>
 
-<main>
+  <main>
 
-<!-- Cabeçalho da tela: título + contexto de quando os dados foram atualizados.
-     Os números abaixo são estáticos (mock), a espera da integração com o backend. -->
-<div class="dashboard__cabecalho">
-<div>
-<h1>Dashboard</h1>
-<p class="dashboard__subtitulo">Visão geral das demandas de desenvolvimento do time</p>
-</div>
-<p class="dashboard__atualizado">Atualizado em 08/09/2026</p>
-</div>
-<section class="cartao filtro-periodo" aria-label="Filtro de período">
-  <div class="filtro-periodo__campo">
-    <label for="periodo-de">De</label>
-    <input type="date" id="periodo-de">
-  </div>
-  <div class="filtro-periodo__campo">
-    <label for="periodo-ate">Até</label>
-    <input type="date" id="periodo-ate">
-  </div>
-  <button id="botao-filtrar-periodo">Filtrar</button>
-  <span id="erro-periodo" class="filtro-periodo__erro" role="alert"></span>
-</section>
+    <!-- Cabeçalho da tela. Os números abaixo são preenchidos por
+         js/dashboard.js com os dados do GET /dashboard. -->
+    <div class="dashboard__cabecalho">
+      <div>
+        <h1>Dashboard</h1>
+        <p class="dashboard__subtitulo">Visão geral das demandas de desenvolvimento do time</p>
+      </div>
+      <p class="dashboard__atualizado" id="dashboard-atualizado"></p>
+    </div>
 
-<!-- ===== Indicadores (KPIs) ===== -->
-<section class="kpis" aria-label="Indicadores gerais">
-<div class="cartao kpi">
-<span class="kpi__rotulo">Total de demandas</span>
-<span class="kpi__valor">18</span>
-<span class="kpi__nota">Em 3 projetos ativos</span>
-</div>
-<div class="cartao kpi">
-<span class="kpi__rotulo">Abertas</span>
-<span class="kpi__valor">5</span>
-<span class="kpi__nota">Aguardando início</span>
-</div>
-<div class="cartao kpi">
-<span class="kpi__rotulo">Em andamento</span>
-<span class="kpi__valor">4</span>
-<span class="kpi__nota">Sendo desenvolvidas</span>
-</div>
-<div class="cartao kpi kpi--atencao">
-<span class="kpi__rotulo">Atrasadas</span>
-<span class="kpi__valor">2</span>
-<span class="kpi__nota">Prazo vencido e ainda não concluídas</span>
-</div>
-<div class="cartao kpi">
-<span class="kpi__rotulo">Concluídas</span>
-<span class="kpi__valor">4</span>
-<span class="kpi__nota">Finalizadas até agora</span>
-</div>
-</section>
+    <!-- Mensagem de carregamento ou de erro da API -->
+    <p id="dashboard-aviso" class="dashboard__aviso" role="status"></p>
 
-<!-- ===== Gráficos de distribuição ===== -->
-<div class="secao-titulo">
-<h2 class="apenas-leitor-tela">Distribuições</h2>
-</div>
+    <section class="cartao filtro-periodo" aria-label="Filtro de período">
+      <div class="filtro-periodo__campo">
+        <label for="periodo-de">De</label>
+        <input type="date" id="periodo-de">
+      </div>
+      <div class="filtro-periodo__campo">
+        <label for="periodo-ate">Até</label>
+        <input type="date" id="periodo-ate">
+      </div>
+      <button id="botao-filtrar-periodo">Filtrar</button>
+      <span id="erro-periodo" class="filtro-periodo__erro" role="alert"></span>
+    </section>
 
-<section class="graficos" aria-label="Distribuição das demandas">
+    <!-- ===== Indicadores (KPIs) ===== -->
+    <section class="kpis" aria-label="Indicadores gerais">
+      <div class="cartao kpi">
+        <span class="kpi__rotulo">Total de demandas</span>
+        <span class="kpi__valor" id="kpi-total">–</span>
+        <span class="kpi__nota">Cadastradas no sistema</span>
+      </div>
+      <div class="cartao kpi">
+        <span class="kpi__rotulo">Abertas</span>
+        <span class="kpi__valor" id="kpi-abertas">–</span>
+        <span class="kpi__nota">Aguardando início</span>
+      </div>
+      <div class="cartao kpi">
+        <span class="kpi__rotulo">Em andamento</span>
+        <span class="kpi__valor" id="kpi-andamento">–</span>
+        <span class="kpi__nota">Sendo desenvolvidas</span>
+      </div>
+      <div class="cartao kpi kpi--atencao">
+        <span class="kpi__rotulo">Atrasadas</span>
+        <span class="kpi__valor" id="kpi-atrasadas">–</span>
+        <span class="kpi__nota">Prazo vencido e ainda não concluídas</span>
+      </div>
+      <div class="cartao kpi">
+        <span class="kpi__rotulo">Concluídas</span>
+        <span class="kpi__valor" id="kpi-concluidas">–</span>
+        <span class="kpi__nota">Finalizadas até agora</span>
+      </div>
+    </section>
 
-<div class="cartao grafico" role="img" aria-label="Demandas por status: Aberta 5, Em andamento 4, Em revisão 3, Concluída 4, Cancelada 2, de um total de 18">
-<h2>Demandas por status</h2>
+    <!-- ===== Gráficos de distribuição (barras montadas pelo JS) ===== -->
+    <div class="secao-titulo">
+      <h2 class="apenas-leitor-tela">Distribuições</h2>
+    </div>
 
-<div class="grafico__linha">
-<span class="grafico__rotulo">Aberta</span>
-<div class="barra"><div class="barra__preenchimento aberta" style="width:27.8%"></div></div>
-<span class="grafico__valor">5</span>
-</div>
-<div class="grafico__linha">
-<span class="grafico__rotulo">Em andamento</span>
-<div class="barra"><div class="barra__preenchimento andamento" style="width:22.2%"></div></div>
-<span class="grafico__valor">4</span>
-</div>
-<div class="grafico__linha">
-<span class="grafico__rotulo">Em revisão</span>
-<div class="barra"><div class="barra__preenchimento revisao" style="width:16.7%"></div></div>
-<span class="grafico__valor">3</span>
-</div>
-<div class="grafico__linha">
-<span class="grafico__rotulo">Concluída</span>
-<div class="barra"><div class="barra__preenchimento concluida" style="width:22.2%"></div></div>
-<span class="grafico__valor">4</span>
-</div>
-<div class="grafico__linha">
-<span class="grafico__rotulo">Cancelada</span>
-<div class="barra"><div class="barra__preenchimento cancelada" style="width:11.1%"></div></div>
-<span class="grafico__valor">2</span>
-</div>
-</div>
+    <section class="graficos" aria-label="Distribuição das demandas">
 
-<div class="cartao grafico" role="img" aria-label="Demandas por prioridade: Crítica 2, Alta 6, Média 7, Baixa 3, de um total de 18">
-<h2>Demandas por prioridade</h2>
+      <div class="cartao grafico" id="grafico-status" role="img" aria-label="Demandas por status">
+        <h2>Demandas por status</h2>
+        <div class="grafico__corpo"></div>
+      </div>
 
-<div class="grafico__linha">
-<span class="grafico__rotulo">Crítica</span>
-<div class="barra"><div class="barra__preenchimento critica" style="width:11.1%"></div></div>
-<span class="grafico__valor">2</span>
-</div>
-<div class="grafico__linha">
-<span class="grafico__rotulo">Alta</span>
-<div class="barra"><div class="barra__preenchimento alta" style="width:33.3%"></div></div>
-<span class="grafico__valor">6</span>
-</div>
-<div class="grafico__linha">
-<span class="grafico__rotulo">Média</span>
-<div class="barra"><div class="barra__preenchimento media" style="width:38.9%"></div></div>
-<span class="grafico__valor">7</span>
-</div>
-<div class="grafico__linha">
-<span class="grafico__rotulo">Baixa</span>
-<div class="barra"><div class="barra__preenchimento baixa" style="width:16.7%"></div></div>
-<span class="grafico__valor">3</span>
-</div>
-</div>
+      <div class="cartao grafico" id="grafico-prioridade" role="img" aria-label="Demandas por prioridade">
+        <h2>Demandas por prioridade</h2>
+        <div class="grafico__corpo"></div>
+      </div>
 
-<div class="cartao grafico" role="img" aria-label="Demandas por projeto: Controle de Clientes 7, Portal do Colaborador 6, CRM Vendas 5, de um total de 18">
-<h2>Demandas por projeto</h2>
+      <div class="cartao grafico" id="grafico-tipo" role="img" aria-label="Demandas por tipo">
+        <h2>Demandas por tipo</h2>
+        <div class="grafico__corpo"></div>
+      </div>
 
-<div class="grafico__linha">
-<span class="grafico__rotulo">Controle de Clientes</span>
-<div class="barra"><div class="barra__preenchimento neutra" style="width:38.9%"></div></div>
-<span class="grafico__valor">7</span>
-</div>
-<div class="grafico__linha">
-<span class="grafico__rotulo">Portal do Colaborador</span>
-<div class="barra"><div class="barra__preenchimento neutra" style="width:33.3%"></div></div>
-<span class="grafico__valor">6</span>
-</div>
-<div class="grafico__linha">
-<span class="grafico__rotulo">CRM Vendas</span>
-<div class="barra"><div class="barra__preenchimento neutra" style="width:27.8%"></div></div>
-<span class="grafico__valor">5</span>
-</div>
-</div>
+    </section>
 
-<div class="cartao grafico" role="img" aria-label="Carga por responsável: Lucas Ferreira 5, Mariana Alves 4, Rafael Martins 4, Camila Rodrigues 3, Não atribuído 2, de um total de 18">
-<h2>Carga por responsável</h2>
+    <!-- ===== Próximos prazos ===== -->
+    <section class="paineis" aria-label="Prazos">
 
-<div class="grafico__linha">
-<span class="grafico__rotulo">Lucas Ferreira</span>
-<div class="barra"><div class="barra__preenchimento neutra" style="width:27.8%"></div></div>
-<span class="grafico__valor">5</span>
-</div>
-<div class="grafico__linha">
-<span class="grafico__rotulo">Mariana Alves</span>
-<div class="barra"><div class="barra__preenchimento neutra" style="width:22.2%"></div></div>
-<span class="grafico__valor">4</span>
-</div>
-<div class="grafico__linha">
-<span class="grafico__rotulo">Rafael Martins</span>
-<div class="barra"><div class="barra__preenchimento neutra" style="width:22.2%"></div></div>
-<span class="grafico__valor">4</span>
-</div>
-<div class="grafico__linha">
-<span class="grafico__rotulo">Camila Rodrigues</span>
-<div class="barra"><div class="barra__preenchimento neutra" style="width:16.7%"></div></div>
-<span class="grafico__valor">3</span>
-</div>
-<div class="grafico__linha">
-<span class="grafico__rotulo">Não atribuído</span>
-<div class="barra"><div class="barra__preenchimento neutra" style="width:11.1%"></div></div>
-<span class="grafico__valor">2</span>
-</div>
-</div>
+      <div class="cartao painel">
+        <h2>Próximos prazos</h2>
+        <p class="dashboard__subtitulo">Atrasadas e com prazo nos próximos <span id="prazos-dias">7</span> dias</p>
+        <ul class="lista-prazos" id="lista-prazos"></ul>
+      </div>
 
-</section>
+    </section>
 
-<!-- ===== Próximos prazos + atividade recente ===== -->
-<section class="paineis" aria-label="Prazos e atividade recente">
-
-<div class="cartao painel">
-<h2>Próximos prazos</h2>
-<ul class="lista-prazos">
-
-<li class="prazo-item prazo-item--atrasada">
-<div class="prazo-item__titulo">
-<a href="#">Implementar autenticação de dois fatores</a>
-<span class="prazo-item__meta">Portal do Colaborador &bull; Lucas Ferreira</span>
-</div>
-<div class="prazo-item__tags">
-<span class="tag alta">Alta</span>
-<span class="tag andamento">Em andamento</span>
-</div>
-<span class="prazo-item__prazo">Venceu em 05/09/2026</span>
-</li>
-
-<li class="prazo-item prazo-item--atrasada">
-<div class="prazo-item__titulo">
-<a href="#">Corrigir cálculo de comissão</a>
-<span class="prazo-item__meta">CRM Vendas &bull; Mariana Alves</span>
-</div>
-<div class="prazo-item__tags">
-<span class="tag critica">Crítica</span>
-<span class="tag aberta">Aberta</span>
-</div>
-<span class="prazo-item__prazo">Venceu em 07/09/2026</span>
-</li>
-
-<li class="prazo-item">
-<div class="prazo-item__titulo">
-<a href="#">Corrigir falha no login</a>
-<span class="prazo-item__meta">Portal do Colaborador &bull; Lucas Ferreira</span>
-</div>
-<div class="prazo-item__tags">
-<span class="tag critica">Crítica</span>
-<span class="tag aberta">Aberta</span>
-</div>
-<span class="prazo-item__prazo">Prazo em 12/09/2026</span>
-</li>
-
-<li class="prazo-item">
-<div class="prazo-item__titulo">
-<a href="#">Criar tela de cadastro</a>
-<span class="prazo-item__meta">Controle de Clientes &bull; Mariana Alves</span>
-</div>
-<div class="prazo-item__tags">
-<span class="tag alta">Alta</span>
-<span class="tag andamento">Em andamento</span>
-</div>
-<span class="prazo-item__prazo">Prazo em 15/09/2026</span>
-</li>
-
-<li class="prazo-item">
-<div class="prazo-item__titulo">
-<a href="#">Revisar layout responsivo do dashboard</a>
-<span class="prazo-item__meta">Controle de Clientes &bull; Rafael Martins</span>
-</div>
-<div class="prazo-item__tags">
-<span class="tag alta">Alta</span>
-<span class="tag revisao">Em revisão</span>
-</div>
-<span class="prazo-item__prazo">Prazo em 16/09/2026</span>
-</li>
-
-</ul>
-</div>
-
-<div class="cartao painel">
-<h2>Atividade recente</h2>
-<ul class="linha-do-tempo">
-
-<li>
-<span class="linha-do-tempo__marcador" aria-hidden="true"></span>
-<p class="linha-do-tempo__texto">
-<strong>Camila Rodrigues</strong> concluiu <em>"Ajustar validação de formulário"</em>
-<span class="linha-do-tempo__quando">há 2 dias</span>
-</p>
-</li>
-
-<li>
-<span class="linha-do-tempo__marcador" aria-hidden="true"></span>
-<p class="linha-do-tempo__texto">
-<strong>Rafael Martins</strong> moveu <em>"Otimizar carregamento da página inicial"</em> para Em revisão
-<span class="linha-do-tempo__quando">há 3 dias</span>
-</p>
-</li>
-
-<li>
-<span class="linha-do-tempo__marcador" aria-hidden="true"></span>
-<p class="linha-do-tempo__texto">
-<strong>Mariana Alves</strong> abriu <em>"Corrigir cálculo de comissão"</em>
-<span class="linha-do-tempo__quando">há 5 dias</span>
-</p>
-</li>
-
-<li>
-<span class="linha-do-tempo__marcador" aria-hidden="true"></span>
-<p class="linha-do-tempo__texto">
-<strong>Lucas Ferreira</strong> comentou em <em>"Corrigir falha no login"</em>
-<span class="linha-do-tempo__quando">há 6 dias</span>
-</p>
-</li>
-
-<li>
-<span class="linha-do-tempo__marcador" aria-hidden="true"></span>
-<p class="linha-do-tempo__texto">
-O sistema cancelou <em>"Atualizar biblioteca de ícones"</em> por inatividade
-<span class="linha-do-tempo__quando">há 1 semana</span>
-</p>
-</li>
-
-</ul>
-</div>
-
-</section>
-
-</main>
-<script src="../js/dashboard.js"></script>
+  </main>
+  <script src="../js/dashboard.js"></script>
 </body>
 </html>
