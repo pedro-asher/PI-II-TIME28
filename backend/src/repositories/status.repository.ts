@@ -2,23 +2,37 @@
    Autor: João Vitor Iha
    Arquivo: backend/src/repositories/status.repository.ts
    Projeto: DevTrack | PI-II-TIME28
-   Objetivo: função que muda o status da demanda (Reunião 5). Quando o banco
-   entrar, aqui vira um UPDATE e as rotas continuam iguais.
+   Objetivo: função que muda o status da demanda (Reunião 5). Agora faz um
+   UPDATE na tabela demandas do Oracle. As rotas continuam iguais.
    ========================================================================== */
 
-import { demandas } from '../data/demandas.js';
+import oracledb from 'oracledb';
+import { buscarDemandaPorId } from './comentarios.repository.js';
 import type { Status } from '../types/demanda.js';
 
 // troca o status e atualiza a data da última alteração
 export async function alterarStatus(id: number, novoStatus: Status) {
-  const demanda = demandas.find((d) => d.id === id);
+  // pega uma conexão do pool que é criado quando o servidor sobe
+  const conexao = await oracledb.getConnection();
 
-  // se não achou, devolve undefined
-  if (demanda === undefined) {
-    return undefined;
+  try {
+    const resultado = await conexao.execute(
+      `UPDATE demandas
+          SET status = :status,
+              data_atualizacao = SYSTIMESTAMP
+        WHERE id = :id`,
+      { status: novoStatus, id: id },
+      { autoCommit: true }
+    );
+
+    // nenhuma linha alterada = a demanda não existe
+    if (resultado.rowsAffected === 0) {
+      return undefined;
+    }
+  } finally {
+    // devolve a conexão pro pool mesmo se der erro
+    await conexao.close();
   }
 
-  demanda.status = novoStatus;
-  demanda.dataAtualizacao = new Date().toISOString();
-  return demanda;
+  return buscarDemandaPorId(id);
 }
