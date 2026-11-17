@@ -133,8 +133,9 @@ com o motivo —, o que serve para mostrar na apresentação que a API está lig
 
 A coluna `usuarios.senha` guarda o **hash bcrypt** da senha, nunca a senha: no login,
 `src/seguranca/senha.ts` refaz o cálculo com a senha digitada e compara. Os usuários de
-teste continuam entrando com as senhas de [Dados de teste](#dados-de-teste); no banco
-ficam estes hashes (para tabelas já criadas com a senha em texto, rode no SQL Developer):
+teste continuam entrando com as senhas de [Dados de teste](#dados-de-teste). O script
+`sql/devtrack.sql` já grava estes hashes; em tabelas criadas antes, com a senha em texto,
+rode no SQL Developer:
 
 ```sql
 UPDATE usuarios SET senha = '$2b$10$mylQJre35mifafDNnOp.VO7bUcKZkh.TlzU2C4gWiF03hm2jJDmwu' WHERE id = 1; -- Patricia@2026
