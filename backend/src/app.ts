@@ -26,8 +26,6 @@ import express, {
   type Request,
   type Response
 } from 'express';
-import cors from 'cors';
-import { resolve } from 'node:path';
 
 import path from 'node:path';
 import rotas from './routes/index.routes.js';
@@ -58,14 +56,6 @@ function ehErroDoCliente(erro: unknown): erro is { status: number; type?: unknow
 
 export function criarApp(): Application {
   const app = express();
-  const raizProjeto = resolve(__dirname, '../..');
-
-  app.use(cors());
-
-  // Serve páginas e recursos da raiz do projeto sem depender do diretório de execução.
-  app.use(express.static(resolve(raizProjeto, 'html')));
-  app.use('/css', express.static(resolve(raizProjeto, 'css')));
-  app.use('/js', express.static(resolve(raizProjeto, 'js')));
 
   // Não anunciar a tecnologia do servidor no cabeçalho HTTP.
   app.disable('x-powered-by');
