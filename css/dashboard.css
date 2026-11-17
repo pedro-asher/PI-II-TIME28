@@ -355,3 +355,7 @@ button:hover {
   color: var(--cor-erro-texto);
   font-size: var(--texto-xs);
 }
+
+
+/* Mensagem de erro da API no topo do dashboard */
+.dashboard__aviso--erro { color: #b42318; font-weight: 600; }
