@@ -86,7 +86,7 @@ export async function registrarHistorico(dados: NovoHistorico) {
       { id: novoId },
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
-    return paraResposta(busca.rows![0]);
+    return paraResposta(busca.rows![0]!);
   } finally {
     await conexao.close();
   }
