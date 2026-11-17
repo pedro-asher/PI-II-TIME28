@@ -1,0 +1,52 @@
+/* Autor exclusivo: Breno Rogeri Miquelino */
+
+.edicao__cartao {
+  max-width: 560px;
+}
+
+.edicao__cabecalho {
+  text-align: left;
+}
+
+.edicao__sobretitulo {
+  margin: 0 0 var(--esp-2);
+  color: var(--cor-acento);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.edicao__campos {
+  margin-bottom: var(--esp-6);
+}
+
+.edicao__campos:disabled {
+  opacity: 0.65;
+}
+
+.edicao__acoes {
+  align-items: center;
+}
+
+.edicao__acoes a {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.edicao__acoes .btn--primario:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+@media (max-width: 480px) {
+  .edicao__acoes {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .edicao__acoes .btn {
+    justify-content: center;
+    text-align: center;
+  }
+}
