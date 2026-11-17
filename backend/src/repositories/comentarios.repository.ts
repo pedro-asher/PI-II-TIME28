@@ -80,7 +80,7 @@ export async function criarComentario(demandaId: number, usuarioId: number, text
       { id: novoId },
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
-    return comentarioParaResposta(busca.rows![0]);
+    return comentarioParaResposta(busca.rows![0]!);
   } finally {
     await conexao.close();
   }
