@@ -11,6 +11,8 @@
    (seguranca/token.ts). A tela guarda o token e o envia nas próximas
    requisições, o que mantém o usuário autenticado ao navegar entre as telas.
    GET /sessao confere esse token e devolve quem está logado.
+   Reunião 5 (banco): o usuário vem da tabela usuarios do Oracle e a senha
+   é conferida contra o hash bcrypt guardado nela (seguranca/senha.ts).
 
    As validações da tela (js/login.js) não substituem as daqui: a API recusa
    dados inválidos mesmo quando a requisição não vem da tela.
@@ -20,16 +22,17 @@
      400  corpo ausente, campo obrigatório vazio, tipo errado ou e-mail malformado
      401  e-mail não cadastrado ou senha errada (a mesma mensagem para os dois)
      405  qualquer outro método em /login
+     503  banco de dados fora do ar (resposta montada no app.ts)
 
    Respostas do GET /sessao (cabeçalho Authorization: Bearer <token>):
      200  { usuario: { id, nome, email, perfil } }
      401  sem token, token adulterado ou vencido
    ========================================================================== */
 
-import { createHash, timingSafeEqual } from 'node:crypto';
 import { Router, type Request, type Response } from 'express';
 import { buscarUsuarioPorEmail, semSenha } from '../repositories/usuarios.repository.js';
 import { exigirLogin, usuarioLogado } from '../seguranca/autenticacao.js';
+import { HASH_SEM_USUARIO, pareceHashBcrypt, senhaConfere } from '../seguranca/senha.js';
 import { emitirToken } from '../seguranca/token.js';
 
 const rotas = Router();
@@ -45,19 +48,6 @@ function ehObjeto(valor: unknown): valor is Record<string, unknown> {
 /** Campo ausente: não enviado, null ou texto só com espaços. */
 function estaVazio(valor: unknown): boolean {
   return valor === undefined || valor === null || (typeof valor === 'string' && valor.trim() === '');
-}
-
-/**
- * Compara a senha digitada com a cadastrada em tempo constante.
- * Os dois lados passam pelo SHA-256 antes porque o timingSafeEqual exige
- * tamanhos iguais. Com uma comparação comum (===), o tempo de resposta
- * varia conforme o número de caracteres iniciais corretos.
- * Quando o banco entrar, a senha cadastrada vira hash e só esta função muda.
- */
-function senhaConfere(digitada: string, cadastrada: string): boolean {
-  const a = createHash('sha256').update(digitada).digest();
-  const b = createHash('sha256').update(cadastrada).digest();
-  return timingSafeEqual(a, b);
 }
 
 /**
@@ -112,11 +102,19 @@ rotas.post('/login', async (req: Request, res: Response) => {
     return;
   }
 
-  // 5) Conferência das credenciais. Mesmo sem usuário com esse e-mail, a
-  //    comparação de senha roda, para o tempo de resposta não indicar quais
-  //    e-mails estão cadastrados. A mensagem também é uma só nos dois casos.
+  // 5) Conferência das credenciais no banco. Mesmo sem usuário com esse
+  //    e-mail, a comparação roda (contra um hash que ninguém tem), para o
+  //    tempo de resposta não indicar quais e-mails estão cadastrados. A
+  //    mensagem também é uma só nos dois casos.
   const usuario = await buscarUsuarioPorEmail(emailNormalizado);
-  const senhaCorreta = senhaConfere(senha, usuario?.senha ?? '');
+  const senhaCorreta = await senhaConfere(senha, usuario?.senha ?? HASH_SEM_USUARIO);
+
+  // Senha ainda em texto puro no banco nunca confere com o bcrypt. O aviso
+  // no terminal diz qual usuário precisa do UPDATE do backend/README.md.
+  if (usuario !== undefined && !pareceHashBcrypt(usuario.senha)) {
+    console.warn('[DevTrack] A senha de ' + usuario.email + ' no banco não é um hash bcrypt: ' +
+      'o login vai falhar até rodar o UPDATE da seção "Banco de dados" do backend/README.md.');
+  }
 
   if (usuario === undefined || !senhaCorreta) {
     res.status(401).json({ erro: 'E-mail ou senha inválidos.' });
