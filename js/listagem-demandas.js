@@ -255,3 +255,19 @@ botaoLimpar.addEventListener("click", function () {
 // ------------------------------------------------------------------
 carregarOpcoes();
 carregarDemandas();
+
+// ----------------------------------------------------------------------
+// 10) BOTÃO "NOVA DEMANDA": abre a tela de cadastro (cadastro.html)
+// ----------------------------------------------------------------------
+// O Membro da Equipe não pode criar demandas (Documento de Visão, item 2.1.3),
+// então o botão fica escondido para esse perfil. A API também recusa (403).
+const botaoNovaDemanda = document.getElementById("botao-nova-demanda");
+const usuarioDaSessao = DevTrack.sessao.usuario();
+
+if (usuarioDaSessao && usuarioDaSessao.perfil === "Membro da Equipe") {
+  botaoNovaDemanda.style.display = "none";
+}
+
+botaoNovaDemanda.addEventListener("click", function () {
+  window.location.href = "cadastro.html";
+});
