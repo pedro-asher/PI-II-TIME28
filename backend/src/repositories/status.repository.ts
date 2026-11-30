@@ -11,6 +11,7 @@ import { buscarDemandaPorId } from './comentarios.repository.js';
 import type { Status } from '../types/demanda.js';
 
 // troca o status e atualiza a data da última alteração
+// a hora vai no fuso de Brasília: o Oracle da PUC está em UTC e a data ficava 3h adiantada
 export async function alterarStatus(id: number, novoStatus: Status) {
   // pega uma conexão do pool que é criado quando o servidor sobe
   const conexao = await oracledb.getConnection();
@@ -19,7 +20,7 @@ export async function alterarStatus(id: number, novoStatus: Status) {
     const resultado = await conexao.execute(
       `UPDATE demandas
           SET status = :status,
-              data_atualizacao = SYSTIMESTAMP
+              data_atualizacao = CAST(SYSTIMESTAMP AT TIME ZONE 'America/Sao_Paulo' AS TIMESTAMP)
         WHERE id = :id`,
       { status: novoStatus, id: id },
       { autoCommit: true }
