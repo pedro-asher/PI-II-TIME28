@@ -13,17 +13,24 @@
 
    Códigos que a API devolve:
    200 = deu certo
-   400 = algum dado veio errado
+   400 = algum dado veio errado (inclui transição de status fora do fluxo)
    401 = não fez login
+   403 = perfil sem permissão para esta ação (THIAGO — perfis e permissões)
    404 = a demanda não existe
    409 = a demanda já foi encerrada (Concluída ou Cancelada)
+
+   Regra de permissão (Documento de Visão, item 2.1.3 e 2.2.4): o Membro da
+   Equipe só altera o status de demandas atribuídas a ele mesmo, e só nas
+   transições Aberta -> Em andamento e Em andamento -> Em revisão. Cancelar
+   e concluir diretamente continuam exclusivos do Administrador e do Líder
+   de Projeto. A API recusa (403), não é só a tela que esconde o botão.
    ========================================================================== */
 
 import { Router, type Request, type Response } from 'express';
 import { buscarDemandaPorId } from '../repositories/comentarios.repository.js';
 import { listarHistorico, registrarHistorico } from '../repositories/historico.repository.js';
 import { alterarStatus } from '../repositories/status.repository.js';
-import { exigirLogin, usuarioLogado } from '../seguranca/autenticacao.js';
+import { exigirLogin, exigirPerfil, usuarioLogado } from '../seguranca/autenticacao.js';
 import { STATUS, type Status } from '../types/demanda.js';
 
 const rotas = Router();
@@ -32,6 +39,28 @@ const rotas = Router();
 function estaEncerrada(status: Status) {
   return status === 'Concluída' || status === 'Cancelada';
 }
+
+/* Ciclo de vida da demanda (item 2.2.4): transições que o Administrador e o
+   Líder de Projeto podem fazer por este PATCH. Cancelar tem rota própria
+   (qualquer status não encerrado -> Cancelada), por isso não entra aqui. */
+const TRANSICOES_GERENCIAIS: Record<Status, readonly Status[]> = {
+  'Aberta': ['Em andamento'],
+  'Em andamento': ['Em revisão'],
+  'Em revisão': ['Concluída', 'Em andamento'],
+  'Concluída': [],
+  'Cancelada': []
+};
+
+/* O Membro da Equipe só avança as duas primeiras etapas do fluxo (item 2.1.3:
+   "alterar o status das demandas atribuídas a ele de Aberta para Em andamento
+   e de Em andamento para Em revisão"). Nada de concluir, cancelar ou voltar. */
+const TRANSICOES_MEMBRO: Record<Status, readonly Status[]> = {
+  'Aberta': ['Em andamento'],
+  'Em andamento': ['Em revisão'],
+  'Em revisão': [],
+  'Concluída': [],
+  'Cancelada': []
+};
 
 // confere o texto do comentário ou do motivo (mesma regra da tela)
 function textoValido(texto: string) {
@@ -109,6 +138,29 @@ rotas.patch('/demandas/:id/status', exigirLogin, async (req: Request, res: Respo
     return;
   }
 
+  // confere perfil e transição ANTES de validar horas/data/comentário: um
+  // Membro sem permissão não deve nem saber se os outros campos estão certos
+  const quemAlterou = usuarioLogado(res);
+
+  if (quemAlterou.perfil === 'Membro da Equipe') {
+    if (demanda.responsavelId !== quemAlterou.id) {
+      res.status(403).json({ erro: 'Você só pode alterar o status de demandas atribuídas a você.' });
+      return;
+    }
+    if (!TRANSICOES_MEMBRO[demanda.status].includes(novoStatus)) {
+      res.status(403).json({
+        erro: 'Membro da Equipe só pode mover o status de Aberta para Em andamento, ' +
+          'ou de Em andamento para Em revisão. As demais mudanças são do Líder de Projeto ou do Administrador.'
+      });
+      return;
+    }
+  } else if (!TRANSICOES_GERENCIAIS[demanda.status].includes(novoStatus)) {
+    res.status(400).json({
+      erro: 'Transição de status inválida: de "' + demanda.status + '" não é possível ir para "' + novoStatus + '".'
+    });
+    return;
+  }
+
   // as horas têm que ser um número entre 0,5 e 12
   const horas = corpo.horas;
   if (typeof horas !== 'number' || horas < 0.5 || horas > 12) {
@@ -153,47 +205,52 @@ rotas.patch('/demandas/:id/status', exigirLogin, async (req: Request, res: Respo
 
 // POST /demandas/:id/cancelar -> cancela a demanda
 // no corpo vem assim: { "motivo": "..." }
-rotas.post('/demandas/:id/cancelar', exigirLogin, async (req: Request, res: Response) => {
-  const id = Number(req.params.id);
-  const demanda = await buscarDemandaPorId(id);
+rotas.post(
+  '/demandas/:id/cancelar',
+  exigirLogin,
+  exigirPerfil('Administrador', 'Líder de Projeto'),
+  async (req: Request, res: Response) => {
+    const id = Number(req.params.id);
+    const demanda = await buscarDemandaPorId(id);
 
-  if (demanda === undefined) {
-    res.status(404).json({ erro: 'Demanda não encontrada.' });
-    return;
+    if (demanda === undefined) {
+      res.status(404).json({ erro: 'Demanda não encontrada.' });
+      return;
+    }
+
+    // não dá pra cancelar o que já acabou
+    if (estaEncerrada(demanda.status)) {
+      res.status(409).json({ erro: 'Esta demanda já foi encerrada (' + demanda.status + ').' });
+      return;
+    }
+
+    const corpo = req.body ?? {};
+    const motivo = typeof corpo.motivo === 'string' ? corpo.motivo.trim() : '';
+
+    // o motivo é obrigatório pra ficar registrado por que cancelaram
+    if (!textoValido(motivo)) {
+      res.status(400).json({ erro: 'O motivo precisa ter entre 10 e 500 caracteres.', campos: ['motivo'] });
+      return;
+    }
+
+    const statusAnterior = demanda.status;
+    await alterarStatus(id, 'Cancelada');
+
+    const registro = await registrarHistorico({
+      demandaId: id,
+      usuarioId: usuarioLogado(res).id,
+      campo: 'status',
+      valorAnterior: statusAnterior,
+      valorNovo: 'Cancelada',
+      comentario: motivo
+    });
+
+    res.status(200).json({
+      mensagem: 'Demanda cancelada.',
+      demanda: await buscarDemandaPorId(id),
+      registro: registro
+    });
   }
-
-  // não dá pra cancelar o que já acabou
-  if (estaEncerrada(demanda.status)) {
-    res.status(409).json({ erro: 'Esta demanda já foi encerrada (' + demanda.status + ').' });
-    return;
-  }
-
-  const corpo = req.body ?? {};
-  const motivo = typeof corpo.motivo === 'string' ? corpo.motivo.trim() : '';
-
-  // o motivo é obrigatório pra ficar registrado por que cancelaram
-  if (!textoValido(motivo)) {
-    res.status(400).json({ erro: 'O motivo precisa ter entre 10 e 500 caracteres.', campos: ['motivo'] });
-    return;
-  }
-
-  const statusAnterior = demanda.status;
-  await alterarStatus(id, 'Cancelada');
-
-  const registro = await registrarHistorico({
-    demandaId: id,
-    usuarioId: usuarioLogado(res).id,
-    campo: 'status',
-    valorAnterior: statusAnterior,
-    valorNovo: 'Cancelada',
-    comentario: motivo
-  });
-
-  res.status(200).json({
-    mensagem: 'Demanda cancelada.',
-    demanda: await buscarDemandaPorId(id),
-    registro: registro
-  });
-});
+);
 
 export default rotas;
