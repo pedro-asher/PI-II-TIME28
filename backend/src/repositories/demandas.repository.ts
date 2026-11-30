@@ -2,17 +2,24 @@
    Autor: Pedro Asher Cavalheri e Silva
    Arquivo: backend/src/repositories/demandas.repository.ts
    Projeto: DevTrack | PI-II-TIME28
-   Objetivo: acesso às demandas em memória para a listagem (Reunião 4,
-   item 2.2 — parte individual do Aluno 3): filtros, busca e ordenação.
+   Objetivo: acesso às demandas para a listagem (Reunião 4, item 2.2 —
+   parte individual do Aluno 3): filtros, busca e ordenação.
 
    A rota (routes/demandas.routes.ts) valida a URL e chama listarDemandas()
-   com os filtros já conferidos. Quando o banco de dados entrar, só este
-   arquivo muda: a rota continua a mesma.
+   com os filtros já conferidos.
+
+   Reunião 5: as demandas passam a vir da tabela demandas do Oracle (script
+   backend/sql/devtrack.sql), com JOIN em projetos e usuarios para trazer os
+   nomes. Mudou só este arquivo; a rota continua a mesma.
+
+   Filtros, busca e ordenação continuam no JavaScript, sobre o resultado do
+   SELECT: a busca ignora acentos e maiúsculas ("critica" encontra "Crítica")
+   e a prioridade segue a ordem do Documento de Visão (Crítica antes de
+   Baixa), o que o ORDER BY do Oracle não faz sozinho (ele compara o texto
+   byte a byte).
    ========================================================================== */
 
-import { demandas } from '../data/demandas.js';
-import { projetos } from '../data/projetos.js';
-import { usuarios } from '../data/usuarios.js';
+import { consultar } from '../config/database.js';
 import {
   PRIORIDADES,
   STATUS,
@@ -40,6 +47,39 @@ export interface FiltrosDemanda {
   ordem?: 'asc' | 'desc';
 }
 
+/* Uma linha do SELECT abaixo: a demanda com os nomes do projeto e do
+   responsável, que já vêm resolvidos pelo JOIN. */
+interface LinhaDemanda extends Demanda {
+  projeto: string;
+  responsavel: string | null;
+}
+
+/* JOIN com projetos: toda demanda tem projeto (projeto_id é NOT NULL).
+   LEFT JOIN com usuarios: o responsável é opcional; sem ele, o nome vem null.
+   TO_CHAR devolve as datas como texto no mesmo formato dos dados de teste
+   ('2026-09-01T10:00:00.000Z' e '2026-11-19'), então filtros, ordenação e a
+   tela continuam iguais. Os apelidos entre aspas fazem as colunas voltarem
+   com os nomes dos campos do tipo Demanda (sem aspas, viriam em maiúsculas).
+   ORDER BY d.id: sem ordenação escolhida, a lista sai na ordem dos ids. */
+const SELECT_LISTAGEM = `
+  SELECT d.id             AS "id",
+         d.titulo         AS "titulo",
+         d.descricao      AS "descricao",
+         d.tipo           AS "tipo",
+         d.prioridade     AS "prioridade",
+         d.status         AS "status",
+         d.projeto_id     AS "projetoId",
+         d.responsavel_id AS "responsavelId",
+         TO_CHAR(d.data_criacao, 'YYYY-MM-DD"T"HH24:MI:SS".000Z"')     AS "dataCriacao",
+         TO_CHAR(d.data_atualizacao, 'YYYY-MM-DD"T"HH24:MI:SS".000Z"') AS "dataAtualizacao",
+         TO_CHAR(d.prazo_finalizacao, 'YYYY-MM-DD')                     AS "prazoFinalizacao",
+         p.nome           AS "projeto",
+         u.nome           AS "responsavel"
+    FROM demandas d
+    JOIN projetos p      ON p.id = d.projeto_id
+    LEFT JOIN usuarios u ON u.id = d.responsavel_id
+    ORDER BY d.id`;
+
 /** Tira acentos, espaços extras e maiúsculas: "Relatório" -> "relatorio".
  *  Usada na busca e na rota, para "critica" encontrar "Crítica". */
 export function normalizar(texto: string): string {
@@ -51,21 +91,19 @@ export function normalizar(texto: string): string {
     .toLowerCase();
 }
 
-/** Troca os ids de projeto e responsável pelos nomes que a tela mostra. */
-function paraListagem(demanda: Demanda): DemandaListada {
-  const projeto = projetos.find((p) => p.id === demanda.projetoId);
-  const responsavel = usuarios.find((u) => u.id === demanda.responsavelId);
-
+/** Monta o objeto que a tela recebe. Os nomes do projeto e do responsável
+ *  já vieram prontos do JOIN do SELECT_LISTAGEM. */
+function paraListagem(linha: LinhaDemanda): DemandaListada {
   return {
-    id: demanda.id,
-    titulo: demanda.titulo,
-    tipo: demanda.tipo,
-    prioridade: demanda.prioridade,
-    status: demanda.status,
-    projeto: projeto?.nome ?? 'Projeto não encontrado',
-    responsavel: responsavel?.nome ?? null,
-    dataCriacao: demanda.dataCriacao,
-    prazoFinalizacao: demanda.prazoFinalizacao
+    id: linha.id,
+    titulo: linha.titulo,
+    tipo: linha.tipo,
+    prioridade: linha.prioridade,
+    status: linha.status,
+    projeto: linha.projeto,
+    responsavel: linha.responsavel,
+    dataCriacao: linha.dataCriacao,
+    prazoFinalizacao: linha.prazoFinalizacao
   };
 }
 
@@ -90,11 +128,15 @@ function comparar(a: Demanda, b: Demanda, campo: CampoOrdenacao): number {
 
 /**
  * Lista as demandas aplicando, nesta ordem: filtros, busca e ordenação.
- * É async para manter o mesmo formato quando os dados vierem do banco.
+ * Os dados vêm do Oracle (SELECT_LISTAGEM); filtros, busca e ordenação são aplicados aqui.
  */
 export async function listarDemandas(filtros: FiltrosDemanda = {}): Promise<DemandaListada[]> {
-  // 1) Filtros. Cada condição só elimina a demanda se o filtro foi informado.
-  let resultado = demandas.filter((d) => {
+  // 1) Busca as demandas no Oracle, já com os nomes do projeto e do responsável.
+  const consulta = await consultar<LinhaDemanda>(SELECT_LISTAGEM);
+  const todas = consulta.rows ?? [];
+
+  // 2) Filtros. Cada condição só elimina a demanda se o filtro foi informado.
+  let resultado = todas.filter((d) => {
     if (filtros.status !== undefined && d.status !== filtros.status) return false;
     if (filtros.prioridade !== undefined && d.prioridade !== filtros.prioridade) return false;
     if (filtros.tipo !== undefined && d.tipo !== filtros.tipo) return false;
@@ -103,7 +145,7 @@ export async function listarDemandas(filtros: FiltrosDemanda = {}): Promise<Dema
     return true;
   });
 
-  // 2) Busca textual no título OU na descrição, sem diferenciar acentos e maiúsculas.
+  // 3) Busca textual no título OU na descrição, sem diferenciar acentos e maiúsculas.
   if (filtros.busca !== undefined) {
     const termo = normalizar(filtros.busca);
     resultado = resultado.filter(
@@ -111,8 +153,7 @@ export async function listarDemandas(filtros: FiltrosDemanda = {}): Promise<Dema
     );
   }
 
-  // 3) Ordenação. O filter() acima já devolveu uma lista nova, então ordenar
-  //    aqui não altera os dados em memória que as outras rotas também usam.
+  // 4) Ordenação, sobre a lista que veio do banco nesta chamada.
   if (filtros.ordenarPor !== undefined) {
     const campo = filtros.ordenarPor;
     const ordem = filtros.ordem ?? 'asc';
@@ -129,6 +170,6 @@ export async function listarDemandas(filtros: FiltrosDemanda = {}): Promise<Dema
     });
   }
 
-  // 4) Troca os ids pelos nomes.
+  // 5) Monta o formato que a tela recebe.
   return resultado.map(paraListagem);
 }
