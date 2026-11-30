@@ -27,7 +27,7 @@ O DevTrack centraliza as demandas de desenvolvimento de software de uma equipe, 
 - [Node.js 24](https://nodejs.org/) ou superior
 - [Git](https://git-scm.com/)
 - Acesso a um banco Oracle (usuário, senha e string de conexão) — o da PUC só responde
-  com o computador conectado à rede da PUC
+  com a VPN da PUC (FortiClient) conectada, inclusive no Wi-Fi da PUC
 - Não é preciso instalar o Oracle Instant Client: o driver `oracledb` roda no modo Thin
   (exceções em [backend/README.md](backend/README.md#problemas-comuns))
 
@@ -43,13 +43,12 @@ npm install
 
 Execute o script SQL no seu usuário Oracle. Ele cria as tabelas e insere os dados iniciais.
 
-<!-- TODO Pedro: confirmar o caminho e o nome do script -->
 ```sql
--- no SQL*Plus / SQLcl:
-@caminho/do/script.sql
+-- no SQL*Plus / SQLcl, a partir da pasta raiz do repositório:
+@backend/sql/devtrack.sql
 ```
 
-No SQL Developer, abra o arquivo e execute com **F5** (Executar Script).
+No SQL Developer, abra o arquivo `backend/sql/devtrack.sql` e execute com **F5** (Executar Script).
 
 ## Configuração da conexão
 
@@ -64,7 +63,8 @@ DB_CONNECT_STRING=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=172.16.12.14)(PORT=1
 ```
 
 - `DB_CONNECT_STRING` aponta para o Oracle da PUC: servidor `172.16.12.14`, porta `1521`,
-  SID `XE`. É um endereço da rede interna, então só conecta com o computador na rede da PUC.
+  SID `XE`. É um endereço da rede interna da PUC, então só conecta com a VPN da PUC
+  (FortiClient) ligada, inclusive no Wi-Fi da PUC.
 - Deixe a senha entre aspas: sem elas, tudo o que vem depois de um `#` é ignorado.
 
 Para conferir a conexão sem subir o servidor:
@@ -86,8 +86,18 @@ npm run dev     # compila e sobe o servidor com recarga automática
 npm start       # compila e sobe o servidor
 ```
 
-Depois, acesse **http://localhost:3000/html/login.html** e entre com um usuário cadastrado no script SQL.
+Depois, acesse **http://localhost:3000/html/login.html** e entre com um dos usuários de teste abaixo.
 Com o servidor no ar, **http://localhost:3000/api/status/banco** confirma a conexão com o Oracle.
+
+### Usuários de teste
+
+Criados pelo script `backend/sql/devtrack.sql`, um ou mais de cada perfil:
+
+- **Administrador:** patricia.nogueira@puccampinas.edu.br — senha `Patricia@2026`
+- **Líder de Projeto:** rafael.martins@puccampinas.edu.br — senha `Rafael@2026`
+- **Membro da Equipe:** lucas.ferreira@puccampinas.edu.br — senha `Lucas@2026`
+
+A lista completa, com os 5 usuários, está em [backend/README.md](backend/README.md#dados-de-teste).
 
 ## Estrutura de pastas
 
