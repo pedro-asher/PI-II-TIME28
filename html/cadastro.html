@@ -78,6 +78,21 @@
             <span class="campo__dica">Máximo 500 caracteres</span>
           </div>
 
+          <!-- O value é o ID do projeto devolvido por GET /projetos. -->
+          <div class="campo">
+            <label for="projeto">Projeto</label>
+            <select
+              id="projeto"
+              name="projeto"
+              required
+              aria-required="true"
+              aria-describedby="erro-projeto"
+            >
+              <option value="">Carregando projetos...</option>
+            </select>
+            <span class="campo__erro" id="erro-projeto" aria-live="polite"></span>
+          </div>
+
           <!-- Linha com dois campos lado a lado (em telas maiores) -->
           <div class="cadastro__linha-dupla">
             <!-- Campo: Tipo de demanda -->

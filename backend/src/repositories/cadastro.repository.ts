@@ -4,11 +4,24 @@
    Arquivo: backend/src/repositories/cadastro.repository.ts
    ======================================================================== */
 
-import { demandas } from '../data/demandas.js';
-import { projetos } from '../data/projetos.js';
-import { usuarios } from '../data/usuarios.js';
+import oracledb from 'oracledb';
+import { consultar } from '../config/database.js';
 import type { Demanda, Prioridade, Tipo } from '../types/demanda.js';
 import type { Projeto } from '../types/projeto.js';
+
+const SELECT_DEMANDA = `
+  SELECT id                AS "id",
+         titulo            AS "titulo",
+         descricao         AS "descricao",
+         tipo              AS "tipo",
+         prioridade        AS "prioridade",
+         status            AS "status",
+         projeto_id        AS "projetoId",
+         responsavel_id    AS "responsavelId",
+         TO_CHAR(data_criacao, 'YYYY-MM-DD"T"HH24:MI:SS".000Z"') AS "dataCriacao",
+         TO_CHAR(data_atualizacao, 'YYYY-MM-DD"T"HH24:MI:SS".000Z"') AS "dataAtualizacao",
+         TO_CHAR(prazo_finalizacao, 'YYYY-MM-DD') AS "prazoFinalizacao"
+    FROM demandas`;
 
 export interface NovaDemanda {
   titulo: string;
@@ -27,64 +40,199 @@ export interface AtualizacaoDemanda {
 }
 
 export async function listarProjetos(): Promise<Projeto[]> {
-  return projetos;
+  const resultado = await consultar<Projeto>(
+    'SELECT id AS "id", nome AS "nome" FROM projetos ORDER BY nome'
+  );
+  return resultado.rows ?? [];
 }
 
 export async function resolverProjetoId(valor: unknown): Promise<number | undefined> {
   if (typeof valor === 'number' || (typeof valor === 'string' && valor.trim() !== '' && Number.isSafeInteger(Number(valor)))) {
     const id = Number(valor);
-    return projetos.find((projeto) => projeto.id === id)?.id;
+    if (!Number.isSafeInteger(id) || id <= 0) return undefined;
+
+    const resultado = await consultar<{ id: number }>(
+      'SELECT id AS "id" FROM projetos WHERE id = :id',
+      { id }
+    );
+    return resultado.rows?.[0]?.id;
   }
 
   if (typeof valor !== 'string' || valor.trim() === '') {
     return undefined;
   }
 
-  const nomeProcurado = valor.trim().toLocaleLowerCase('pt-BR');
-  return projetos.find((projeto) => projeto.nome.toLocaleLowerCase('pt-BR') === nomeProcurado)?.id;
+  const resultado = await consultar<{ id: number }>(
+    'SELECT id AS "id" FROM projetos WHERE LOWER(nome) = LOWER(:nome)',
+    { nome: valor.trim() }
+  );
+  return resultado.rows?.[0]?.id;
 }
 
 export async function usuarioExiste(id: number): Promise<boolean> {
-  return usuarios.some((usuario) => usuario.id === id);
+  if (!Number.isSafeInteger(id) || id <= 0) return false;
+  const resultado = await consultar<{ id: number }>(
+    'SELECT id AS "id" FROM usuarios WHERE id = :id',
+    { id }
+  );
+  return resultado.rows?.[0] !== undefined;
 }
 
 export async function buscarDemandaParaEdicao(id: number): Promise<Demanda | undefined> {
-  return demandas.find((registro) => registro.id === id);
+  const resultado = await consultar<Demanda>(SELECT_DEMANDA + ' WHERE id = :id', { id });
+  return resultado.rows?.[0];
 }
 
 export async function criarDemanda(novaDemanda: NovaDemanda): Promise<Demanda> {
-  const agora = new Date().toISOString();
-  const demanda: Demanda = {
-    id: Math.max(0, ...demandas.map((registro) => registro.id)) + 1,
-    titulo: novaDemanda.titulo,
-    descricao: novaDemanda.descricao,
-    tipo: novaDemanda.tipo,
-    prioridade: novaDemanda.prioridade,
-    status: 'Aberta',
-    projetoId: novaDemanda.projetoId,
-    responsavelId: novaDemanda.responsavelId,
-    dataCriacao: agora,
-    dataAtualizacao: agora,
-    prazoFinalizacao: novaDemanda.prazoFinalizacao
-  };
+  const conexao = await oracledb.getConnection();
 
-  demandas.push(demanda);
-  return demanda;
+  try {
+    const insercao = await conexao.execute<{ id: number[] }>(
+      `INSERT INTO demandas
+         (titulo, descricao, tipo, prioridade, projeto_id, responsavel_id, prazo_finalizacao)
+       VALUES
+         (:titulo, :descricao, :tipo, :prioridade, :projetoId, :responsavelId,
+          TO_DATE(:prazoFinalizacao, 'YYYY-MM-DD'))
+       RETURNING id INTO :id`,
+      {
+        titulo: novaDemanda.titulo,
+        descricao: novaDemanda.descricao,
+        tipo: novaDemanda.tipo,
+        prioridade: novaDemanda.prioridade,
+        projetoId: novaDemanda.projetoId,
+        responsavelId: novaDemanda.responsavelId,
+        prazoFinalizacao: novaDemanda.prazoFinalizacao,
+        id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER }
+      }
+    );
+
+    const idCriado = insercao.outBinds?.id?.[0];
+    if (idCriado === undefined) {
+      throw new Error('O Oracle não devolveu o ID da demanda criada.');
+    }
+
+    const consulta = await conexao.execute<Demanda>(
+      SELECT_DEMANDA + ' WHERE id = :id',
+      { id: idCriado },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+    const demanda = consulta.rows?.[0];
+    if (demanda === undefined) {
+      throw new Error('A demanda foi inserida, mas não pôde ser consultada.');
+    }
+
+    await conexao.commit();
+    return demanda;
+  } catch (erro) {
+    try {
+      await conexao.rollback();
+    } catch {
+      // Preserva o erro original da operação, mesmo se o rollback também falhar.
+    }
+    throw erro;
+  } finally {
+    await conexao.close();
+  }
 }
 
 // Atualiza apenas os campos permitidos pela tela de edição e regista a alteração.
 export async function atualizarDemanda(
   id: number,
-  atualizacao: AtualizacaoDemanda
+  atualizacao: AtualizacaoDemanda,
+  usuarioId: number
 ): Promise<Demanda | undefined> {
-  const demanda = demandas.find((registro) => registro.id === id);
-  if (demanda === undefined) {
-    return undefined;
-  }
+  const conexao = await oracledb.getConnection();
 
-  demanda.responsavelId = atualizacao.responsavelId;
-  demanda.prioridade = atualizacao.prioridade;
-  demanda.prazoFinalizacao = atualizacao.prazoFinalizacao;
-  demanda.dataAtualizacao = new Date().toISOString();
-  return demanda;
+  try {
+    // Bloqueia a linha durante a comparação para não perder alterações concorrentes.
+    const consultaAtual = await conexao.execute<{
+      responsavelId: number | null;
+      prioridade: Prioridade;
+      prazoFinalizacao: string | null;
+    }>(
+      `SELECT responsavel_id AS "responsavelId",
+              prioridade AS "prioridade",
+              TO_CHAR(prazo_finalizacao, 'YYYY-MM-DD') AS "prazoFinalizacao"
+         FROM demandas
+        WHERE id = :id
+        FOR UPDATE`,
+      { id },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+    const anterior = consultaAtual.rows?.[0];
+    if (anterior === undefined) return undefined;
+
+    const alteracoes = [
+      {
+        campo: 'responsável',
+        valorAnterior: anterior.responsavelId === null ? null : String(anterior.responsavelId),
+        valorNovo: atualizacao.responsavelId === null ? null : String(atualizacao.responsavelId)
+      },
+      {
+        campo: 'prioridade',
+        valorAnterior: anterior.prioridade,
+        valorNovo: atualizacao.prioridade
+      },
+      {
+        campo: 'prazo',
+        valorAnterior: anterior.prazoFinalizacao,
+        valorNovo: atualizacao.prazoFinalizacao
+      }
+    ];
+
+    await conexao.execute(
+      `UPDATE demandas
+          SET responsavel_id = :responsavelId,
+              prioridade = :prioridade,
+              prazo_finalizacao = TO_DATE(:prazoFinalizacao, 'YYYY-MM-DD'),
+              data_atualizacao = SYSTIMESTAMP
+        WHERE id = :id`,
+      {
+        responsavelId: atualizacao.responsavelId,
+        prioridade: atualizacao.prioridade,
+        prazoFinalizacao: atualizacao.prazoFinalizacao,
+        id
+      }
+    );
+
+    for (const alteracao of alteracoes) {
+      if (alteracao.valorAnterior === alteracao.valorNovo) continue;
+
+      await conexao.execute(
+        `INSERT INTO historico
+           (demanda_id, usuario_id, campo, valor_anterior, valor_novo)
+         VALUES
+           (:demandaId, :usuarioId, :campo, :valorAnterior, :valorNovo)`,
+        {
+          demandaId: id,
+          usuarioId,
+          campo: alteracao.campo,
+          valorAnterior: alteracao.valorAnterior,
+          valorNovo: alteracao.valorNovo
+        }
+      );
+    }
+
+    const consultaAtualizada = await conexao.execute<Demanda>(
+      SELECT_DEMANDA + ' WHERE id = :id',
+      { id },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+    const demanda = consultaAtualizada.rows?.[0];
+    if (demanda === undefined) {
+      throw new Error('A demanda foi atualizada, mas não pôde ser consultada.');
+    }
+
+    await conexao.commit();
+    return demanda;
+  } catch (erro) {
+    try {
+      await conexao.rollback();
+    } catch {
+      // Preserva o erro original se o rollback também falhar.
+    }
+    throw erro;
+  } finally {
+    await conexao.close();
+  }
 }

@@ -275,7 +275,18 @@
 
   /** Tela que abre depois do login: a de retorno (se for segura) ou o Dashboard. */
   function destinoDepoisDoLogin() {
-    return window.DevTrack.sessao.destinoSeguro(parametro('retorno'));
+    // URLSearchParams já decodifica valores como editar-demanda.html%3Fid%3D1.
+    var retorno = new URLSearchParams(window.location.search).get('retorno');
+    var sessao = window.DevTrack && window.DevTrack.sessao;
+
+    if (!retorno) {
+      return sessao && sessao.paginaInicial ? sessao.paginaInicial : 'dashboard.html';
+    }
+
+    // Mantém a validação de destino interno para impedir redirecionamentos externos.
+    return sessao && typeof sessao.destinoSeguro === 'function'
+      ? sessao.destinoSeguro(retorno)
+      : 'dashboard.html';
   }
 
   /* ------------------------------------------------------------------

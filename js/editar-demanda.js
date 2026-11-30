@@ -1,8 +1,5 @@
 // Autor exclusivo: Breno Rogeri Miquelino.
 
-// URL absoluta da API, necessária quando esta página é servida pelo Live Server.
-const API_BASE_URL = "http://localhost:3000";
-
 document.addEventListener("DOMContentLoaded", function () {
   const formulario = document.getElementById("form-edicao");
   const camposEdicao = document.getElementById("campos-edicao");
@@ -12,6 +9,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const botaoSalvar = document.getElementById("botao-salvar");
   const mensagemErro = document.getElementById("msg-erro");
   const textoErro = document.getElementById("texto-erro");
+  const mensagemPermissao = document.getElementById("msg-permissao");
   const mensagemSucesso = document.getElementById("msg-sucesso");
   const identificacao = document.getElementById("identificacao-demanda");
   const idDemanda = Number(new URLSearchParams(window.location.search).get("id"));
@@ -31,41 +29,35 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("erro-prazo").textContent = "";
   }
 
-  // Lê uma resposta JSON com fallback para erros sem corpo JSON.
-  async function lerResposta(resposta) {
-    return resposta.json().catch(function () {
-      return {};
-    });
-  }
-
   async function carregarDados() {
+    // O backend também aplica exigirPerfil; este bloqueio evita oferecer edição na interface.
+    const usuario = window.DevTrack && window.DevTrack.sessao
+      ? window.DevTrack.sessao.usuario()
+      : null;
+    const perfilPermitido = usuario && ["Administrador", "Líder de Projeto"].includes(usuario.perfil);
+
+    if (!perfilPermitido) {
+      identificacao.textContent = "Edição indisponível para o seu perfil";
+      mensagemPermissao.hidden = false;
+      camposEdicao.disabled = true;
+      botaoSalvar.disabled = true;
+      return;
+    }
+
     if (!Number.isSafeInteger(idDemanda) || idDemanda <= 0) {
       mostrarErro("Informe um ID de demanda válido na URL, por exemplo: editar-demanda.html?id=1.");
       identificacao.textContent = "Demanda não identificada";
       return;
     }
 
-    // Monta URLs absolutos para todos os pedidos desta demanda.
-    const urlDemanda = `${API_BASE_URL}/demandas/${idDemanda}`;
-
     try {
-      // Carrega a demanda e a lista de responsáveis em paralelo.
-      const respostas = await Promise.all([
-        fetch(urlDemanda, { mode: "cors", headers: { Accept: "application/json" } }),
-        fetch(`${API_BASE_URL}/usuarios`, { mode: "cors", headers: { Accept: "application/json" } })
+      // DevTrack.api envia o token guardado pela sessão e trata erros HTTP.
+      const resultados = await Promise.all([
+        DevTrack.api(`/demandas/${idDemanda}`),
+        DevTrack.api("/usuarios")
       ]);
-      const dadosDemanda = await lerResposta(respostas[0]);
-      const dadosUsuarios = await lerResposta(respostas[1]);
-
-      if (respostas[0].status === 404) {
-        mostrarErro("A demanda solicitada não foi encontrada.");
-        identificacao.textContent = `Demanda #${idDemanda}`;
-        return;
-      }
-      if (!respostas[0].ok || !respostas[1].ok) {
-        mostrarErro(dadosDemanda.erro || dadosUsuarios.erro || "Não foi possível carregar os dados da edição.");
-        return;
-      }
+      const dadosDemanda = resultados[0];
+      const dadosUsuarios = resultados[1];
 
       // Usa os IDs de usuário no formulário, mantendo o nome apenas como rótulo.
       (dadosUsuarios.usuarios || []).forEach(function (usuario) {
@@ -82,7 +74,7 @@ document.addEventListener("DOMContentLoaded", function () {
       camposEdicao.disabled = false;
       botaoSalvar.disabled = false;
     } catch (erro) {
-      mostrarErro("Não foi possível conectar à API. Verifique se o backend está em execução.");
+      mostrarErro(erro.mensagem || "Não foi possível carregar os dados. Verifique a sessão e a conexão com a API.");
     }
   }
 
@@ -98,41 +90,26 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     botaoSalvar.disabled = true;
-    botaoSalvar.textContent = "A guardar...";
+    botaoSalvar.textContent = "Salvando...";
 
     try {
-      const resposta = await fetch(`${API_BASE_URL}/demandas/${idDemanda}`, {
-        method: "PATCH",
-        mode: "cors",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json"
-        },
-        // Todos os campos da edição são enviados; valores vazios removem responsável ou prazo.
-        body: JSON.stringify({
+      // A API registra o usuário da sessão no histórico dos campos alterados.
+      await DevTrack.api(`/demandas/${idDemanda}`, {
+        metodo: "PUT",
+        corpo: {
           responsavelId: responsavel.value === "" ? null : Number(responsavel.value),
           prioridade: prioridade.value,
           prazoFinalizacao: prazo.value || null
-        })
+        }
       });
-      const resultado = await lerResposta(resposta);
-
-      if (resposta.status === 200 || resposta.status === 201) {
-        document.getElementById("texto-sucesso").textContent = "Alterações guardadas com sucesso.";
-        mensagemSucesso.hidden = false;
-        mensagemErro.hidden = true;
-      } else if (resposta.status === 400) {
-        mostrarErro(resultado.erro || "Os dados enviados são inválidos. Revise os campos e tente novamente.");
-      } else if (resposta.status === 404) {
-        mostrarErro("A demanda deixou de existir ou não foi encontrada.");
-      } else {
-        mostrarErro(resultado.erro || `A API respondeu com o código ${resposta.status}.`);
-      }
+      document.getElementById("texto-sucesso").textContent = "Alterações salvas com sucesso!";
+      mensagemSucesso.hidden = false;
+      mensagemErro.hidden = true;
     } catch (erro) {
-      mostrarErro("Não foi possível guardar as alterações. Verifique a ligação com o servidor.");
+      mostrarErro(erro.mensagem || "Não foi possível salvar. Verifique os dados informados e tente novamente.");
     } finally {
       botaoSalvar.disabled = false;
-      botaoSalvar.textContent = "Guardar alterações";
+      botaoSalvar.textContent = "Salvar alterações";
     }
   });
 
