@@ -15,8 +15,14 @@ import {
 } from '../repositories/cadastro.repository.js';
 import { ErroFonteFeriados, verificarData } from '../repositories/feriados.repository.js';
 import { registrarHistorico } from '../repositories/historico.repository.js';
-import { exigirLogin, usuarioLogado } from '../seguranca/autenticacao.js';
+import { exigirLogin, exigirPerfil, usuarioLogado } from '../seguranca/autenticacao.js';
 import { PRIORIDADES, TIPOS, type Prioridade, type Tipo } from '../types/demanda.js';
+
+/* Permissões (Documento de Visão, item 2.1 — THIAGO, perfis e permissões):
+   criar demanda, atribuir/alterar responsável, alterar prioridade e alterar
+   prazo são ações do Administrador e do Líder de Projeto. O Membro da Equipe
+   não pode fazer nenhuma delas — a API recusa com 403, não só esconde botão. */
+const PODE_GERENCIAR_DEMANDA = ['Administrador', 'Líder de Projeto'] as const;
 
 const rotas = Router();
 
@@ -61,7 +67,7 @@ rotas.get('/projetos', async (_req: Request, res: Response) => {
   res.status(200).json(await listarProjetos());
 });
 
-rotas.post('/demandas', async (req: Request, res: Response) => {
+rotas.post('/demandas', exigirLogin, exigirPerfil(...PODE_GERENCIAR_DEMANDA), async (req: Request, res: Response) => {
   const corpo: unknown = req.body;
   if (typeof corpo !== 'object' || corpo === null || Array.isArray(corpo)) {
     res.status(400).json({ erro: 'O corpo da requisição deve ser um objeto JSON.' });
@@ -217,7 +223,7 @@ async function atualizarDemandaRota(req: Request, res: Response): Promise<void> 
   res.status(200).json(demanda);
 }
 
-rotas.put('/demandas/:id', exigirLogin, atualizarDemandaRota);
-rotas.patch('/demandas/:id', exigirLogin, atualizarDemandaRota);
+rotas.put('/demandas/:id', exigirLogin, exigirPerfil(...PODE_GERENCIAR_DEMANDA), atualizarDemandaRota);
+rotas.patch('/demandas/:id', exigirLogin, exigirPerfil(...PODE_GERENCIAR_DEMANDA), atualizarDemandaRota);
 
 export default rotas;

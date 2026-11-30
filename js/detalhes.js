@@ -22,6 +22,13 @@ const motivo = document.getElementById("motivo-cancelamento");
 // Pega o id da demanda que veio na URL (detalhes.html?id=3)
 const idDemanda = new URLSearchParams(window.location.search).get("id");
 
+// Perfil de quem está logado (Reunião 1 / THIAGO - perfis e permissões).
+// Isto só esconde botões: quem decide de verdade é a API (403 se tentar
+// burlar a tela), ver backend/src/routes/status.routes.ts e detalhes.routes.ts.
+const usuarioLogado = DevTrack.sessao.usuario() || {};
+const perfilGerencial = usuarioLogado.perfil === "Administrador" || usuarioLogado.perfil === "Líder de Projeto";
+const souMembroDaEquipe = usuarioLogado.perfil === "Membro da Equipe";
+
 // Status que o sistema aceita. A chave é o value do select e o valor é o nome que a API usa
 const nomesStatus = {
   "aberta": "Aberta",
@@ -90,11 +97,21 @@ function mostrarDemanda(demanda) {
 
   // Demanda encerrada não muda mais: esconde o formulário e os botões
   const encerrada = demanda.status === "Concluída" || demanda.status === "Cancelada";
-  document.getElementById("bloco-formulario").hidden = encerrada;
+
+  // Editar, concluir e cancelar são exclusivos de Administrador e Líder de
+  // Projeto. O Membro da Equipe só atualiza o status de demandas atribuídas
+  // a ele mesmo (regra do item 2.1.3 do Documento de Visão).
+  const souResponsavel = souMembroDaEquipe && demanda.responsavelId === usuarioLogado.id;
+  const podeAtualizarStatus = perfilGerencial || souResponsavel;
+
+  document.getElementById("bloco-formulario").hidden = encerrada || !podeAtualizarStatus;
   document.getElementById("aviso-encerrada").hidden = !encerrada;
-  document.getElementById("botao-editar").hidden = encerrada;
-  document.getElementById("botao-concluir").hidden = encerrada;
-  document.getElementById("botao-cancelar").hidden = encerrada;
+  document.getElementById("botao-editar").hidden = encerrada || !perfilGerencial;
+  document.getElementById("botao-concluir").hidden = encerrada || !perfilGerencial;
+  document.getElementById("botao-cancelar").hidden = encerrada || !perfilGerencial;
+  // Só o Membro da Equipe registra comentários (regra confirmada pela
+  // professora na Reunião 1).
+  formComentario.hidden = !souMembroDaEquipe;
   if (encerrada) {
     caixaCancelamento.hidden = true;
   }
@@ -321,12 +338,10 @@ formComentario.addEventListener("submit", function (evento) {
     return;
   }
 
-  // Quem comenta é o usuário que está logado
-  const usuario = DevTrack.sessao.usuario();
-
+  // Quem comenta é sempre o usuário do token (a API decide, não o corpo da requisição)
   DevTrack.api("/demandas/" + idDemanda + "/comentarios", {
     metodo: "POST",
-    corpo: { usuarioId: usuario.id, texto: texto }
+    corpo: { texto: texto }
   }).then(function () {
     formComentario.reset();
     return carregarComentarios();
