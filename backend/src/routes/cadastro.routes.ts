@@ -6,7 +6,6 @@
 
 import { Router, type Request, type Response } from 'express';
 import {
-  buscarDemandaParaEdicao,
   atualizarDemanda,
   criarDemanda,
   listarProjetos,
@@ -14,7 +13,6 @@ import {
   usuarioExiste
 } from '../repositories/cadastro.repository.js';
 import { ErroFonteFeriados, verificarData } from '../repositories/feriados.repository.js';
-import { registrarHistorico } from '../repositories/historico.repository.js';
 import { exigirLogin, exigirPerfil, usuarioLogado } from '../seguranca/autenticacao.js';
 import { PRIORIDADES, TIPOS, type Prioridade, type Tipo } from '../types/demanda.js';
 
@@ -180,44 +178,15 @@ async function atualizarDemandaRota(req: Request, res: Response): Promise<void> 
     prazoFinalizacao = dados.prazoFinalizacao;
   }
 
-  const demandaAtual = await buscarDemandaParaEdicao(id);
-  if (demandaAtual === undefined) {
-    res.status(404).json({ erro: 'Demanda não encontrada.' });
-    return;
-  }
-
-  const valoresAnteriores = {
-    responsavelId: demandaAtual.responsavelId,
-    prioridade: demandaAtual.prioridade,
-    prazoFinalizacao: demandaAtual.prazoFinalizacao
-  };
-
   const demanda = await atualizarDemanda(id, {
     responsavelId,
     prioridade: dados.prioridade,
     prazoFinalizacao
-  });
+  }, usuarioLogado(res).id);
 
-  const alteracoes = [
-    {
-      campo: 'responsável',
-      anterior: valoresAnteriores.responsavelId === null ? null : String(valoresAnteriores.responsavelId),
-      novo: responsavelId === null ? null : String(responsavelId)
-    },
-    { campo: 'prioridade', anterior: valoresAnteriores.prioridade, novo: dados.prioridade },
-    { campo: 'prazo', anterior: valoresAnteriores.prazoFinalizacao, novo: prazoFinalizacao }
-  ];
-
-  for (const alteracao of alteracoes) {
-    if (alteracao.anterior !== alteracao.novo) {
-      await registrarHistorico({
-        demandaId: id,
-        usuarioId: usuarioLogado(res).id,
-        campo: alteracao.campo,
-        valorAnterior: alteracao.anterior,
-        valorNovo: alteracao.novo
-      });
-    }
+  if (demanda === undefined) {
+    res.status(404).json({ erro: 'Demanda não encontrada.' });
+    return;
   }
 
   res.status(200).json(demanda);

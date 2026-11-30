@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/cadastro.css">
   <link rel="stylesheet" href="../css/editar-demanda.css">
+  <script src="../js/sessao.js"></script>
 </head>
 <body>
   <main class="pagina-cadastro">
@@ -20,12 +21,17 @@
 
       <div class="alerta-sucesso" id="msg-sucesso" role="status" hidden>
         <span aria-hidden="true">&#10003;</span>
-        <span id="texto-sucesso">Alterações guardadas.</span>
+        <span id="texto-sucesso">Alterações salvas.</span>
       </div>
 
       <div class="alerta-erro" id="msg-erro" role="alert" hidden>
         <span aria-hidden="true">!</span>
         <span id="texto-erro">Não foi possível carregar a demanda.</span>
+      </div>
+
+      <div class="alerta-erro" id="msg-permissao" role="alert" hidden>
+        <span aria-hidden="true">!</span>
+        <span>Seu perfil não tem permissão para editar demandas. Apenas Administradores e Líderes de Projeto podem fazer alterações.</span>
       </div>
 
       <form class="cadastro__formulario" id="form-edicao" novalidate>
@@ -62,7 +68,7 @@
 
         <div class="cadastro__acoes edicao__acoes">
           <a class="btn btn--secundario" href="listagem-demandas.html">Cancelar</a>
-          <button type="submit" class="btn btn--primario" id="botao-salvar" disabled>Guardar alterações</button>
+          <button type="submit" class="btn btn--primario" id="botao-salvar" disabled>Salvar alterações</button>
         </div>
       </form>
     </section>
