@@ -53,6 +53,7 @@ export async function listarHistorico(demandaId: number) {
 
 // salva um registro novo no histórico
 // o id e a data/hora quem gera é o banco (IDENTITY e SYSTIMESTAMP)
+// a hora vai no fuso de Brasília: o Oracle da PUC está em UTC e ficava 3h adiantada
 export async function registrarHistorico(dados: NovoHistorico) {
   const conexao = await oracledb.getConnection();
 
@@ -60,10 +61,11 @@ export async function registrarHistorico(dados: NovoHistorico) {
     const resultado = await conexao.execute<{ id: number[] }>(
       `INSERT INTO historico
          (demanda_id, usuario_id, campo, valor_anterior, valor_novo,
-          comentario, horas, data_apontamento)
+          comentario, horas, data_apontamento, data_hora)
        VALUES
          (:demandaId, :usuarioId, :campo, :valorAnterior, :valorNovo,
-          :comentario, :horas, TO_DATE(:dataApontamento, 'YYYY-MM-DD'))
+          :comentario, :horas, TO_DATE(:dataApontamento, 'YYYY-MM-DD'),
+          CAST(SYSTIMESTAMP AT TIME ZONE 'America/Sao_Paulo' AS TIMESTAMP))
        RETURNING id INTO :id`,
       {
         demandaId: dados.demandaId,

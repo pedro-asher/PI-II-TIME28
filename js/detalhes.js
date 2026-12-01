@@ -38,6 +38,16 @@ const nomesStatus = {
   "cancelada": "Cancelada"
 };
 
+// Para onde cada status pode ir (mesma regra da API, em status.routes.ts).
+// Cancelar tem botão próprio, por isso não entra aqui
+const proximosStatus = {
+  "Aberta": ["Em andamento"],
+  "Em andamento": ["Em revisão"],
+  "Em revisão": ["Em andamento", "Concluída"],
+  "Concluída": [],
+  "Cancelada": []
+};
+
 // Data de abertura da demanda, preenchida quando a API responde
 let dataAbertura = "";
 
@@ -59,6 +69,29 @@ function dataLocal(valor) {
   const mes = String(valor.getMonth() + 1).padStart(2, "0");
   const dia = String(valor.getDate()).padStart(2, "0");
   return ano + "-" + mes + "-" + dia;
+}
+
+// Deixa no seletor só os status para onde a demanda pode ir e devolve quantos sobraram.
+// O Membro da Equipe só pode de Aberta para Em andamento e de Em andamento para Em revisão
+function montarOpcoesDeStatus(statusAtual) {
+  let permitidos = proximosStatus[statusAtual] || [];
+  if (souMembroDaEquipe && statusAtual === "Em revisão") {
+    permitidos = [];
+  }
+
+  Array.from(status.options).forEach(function (opcao) {
+    // a opção "Selecione o status" fica sempre
+    if (opcao.value === "") {
+      return;
+    }
+    const pode = permitidos.includes(nomesStatus[opcao.value]);
+    opcao.hidden = !pode;
+    opcao.disabled = !pode;
+  });
+
+  // se só sobrou uma opção, já deixa ela escolhida
+  status.value = permitidos.length === 1 ? chaveDoStatus(permitidos[0]) : "";
+  return permitidos.length;
 }
 
 // Transforma "2026-10-22" em "22/10/2026"
@@ -93,7 +126,6 @@ function mostrarDemanda(demanda) {
   const chave = chaveDoStatus(demanda.status);
   badge.textContent = demanda.status;
   badge.className = "detalhes__badge detalhes__badge--" + chave + " badge rounded-pill px-3 py-2";
-  status.value = chave;
 
   // Demanda encerrada não muda mais: esconde o formulário e os botões
   const encerrada = demanda.status === "Concluída" || demanda.status === "Cancelada";
@@ -104,10 +136,14 @@ function mostrarDemanda(demanda) {
   const souResponsavel = souMembroDaEquipe && demanda.responsavelId === usuarioLogado.id;
   const podeAtualizarStatus = perfilGerencial || souResponsavel;
 
-  document.getElementById("bloco-formulario").hidden = encerrada || !podeAtualizarStatus;
+  // o seletor só mostra as mudanças que a API aceita a partir do status atual
+  const totalOpcoes = montarOpcoesDeStatus(demanda.status);
+
+  document.getElementById("bloco-formulario").hidden = encerrada || !podeAtualizarStatus || totalOpcoes === 0;
   document.getElementById("aviso-encerrada").hidden = !encerrada;
   document.getElementById("botao-editar").hidden = encerrada || !perfilGerencial;
-  document.getElementById("botao-concluir").hidden = encerrada || !perfilGerencial;
+  // só dá pra concluir a partir de Em revisão
+  document.getElementById("botao-concluir").hidden = encerrada || !perfilGerencial || demanda.status !== "Em revisão";
   document.getElementById("botao-cancelar").hidden = encerrada || !perfilGerencial;
   // Só o Membro da Equipe registra comentários (regra confirmada pela
   // professora na Reunião 1).
@@ -315,7 +351,7 @@ form.addEventListener("reset", function () {
   limparErros();
   msgErro.hidden = true;
   setTimeout(function () {
-    status.value = chaveDoStatus(badge.textContent);
+    montarOpcoesDeStatus(badge.textContent);
     atualizarContador();
   }, 0);
 });

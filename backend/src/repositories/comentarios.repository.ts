@@ -56,13 +56,15 @@ export async function listarComentarios(demandaId: number) {
 
 // salva um comentário novo
 // o id e a data/hora quem gera é o banco, quem manda não escolhe
+// a hora vai no fuso de Brasília: o Oracle da PUC está em UTC e ficava 3h adiantada
 export async function criarComentario(demandaId: number, usuarioId: number, texto: string) {
   const conexao = await oracledb.getConnection();
 
   try {
     const resultado = await conexao.execute<{ id: number[] }>(
-      `INSERT INTO comentarios (demanda_id, usuario_id, texto)
-       VALUES (:demandaId, :usuarioId, :texto)
+      `INSERT INTO comentarios (demanda_id, usuario_id, texto, data_hora)
+       VALUES (:demandaId, :usuarioId, :texto,
+               CAST(SYSTIMESTAMP AT TIME ZONE 'America/Sao_Paulo' AS TIMESTAMP))
        RETURNING id INTO :id`,
       {
         demandaId: demandaId,
