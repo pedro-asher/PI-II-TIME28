@@ -1,6 +1,6 @@
 // Autor: João Vitor Iha - PI-II-TIME 28
 // Tela de Detalhes da Demanda: validações (Reunião 3) e ligação com a API (Reunião 5)
-// Alteração (Pedro Asher Cavalheri e Silva): botão Editar abre editar-demanda.html e o histórico mostra o nome do campo alterado.
+// Alteração (Pedro Asher Cavalheri e Silva): botão Editar abre editar-demanda.html e o histórico mostra o nome do campo alterado e o nome do responsável.
 
 // Pega os elementos da página
 const form = document.getElementById("form-atualizacao");
@@ -187,7 +187,7 @@ function nomeDoCampo(campo) {
   const nomes = {
     status: "Status",
     prioridade: "Prioridade",
-    responsavel: "Responsável",
+    responsavel: "Responsável", "responsável": "Responsável",
     responsavelId: "Responsável",
     responsavel_id: "Responsável",
     prazo: "Prazo",
@@ -199,15 +199,41 @@ function nomeDoCampo(campo) {
   }
   return nomes[campo] || campo;
 }
+// Nomes dos usuários por id, para o histórico mostrar "Lucas Ferreira" em vez de "4".
+let nomesUsuarios = {};
+
+function carregarNomesUsuarios() {
+  return DevTrack.api("/usuarios").then(function (resposta) {
+    (resposta.usuarios || []).forEach(function (usuario) {
+      nomesUsuarios[usuario.id] = usuario.nome;
+    });
+  }).catch(function () {
+    // Sem a lista, o histórico continua aparecendo com o id.
+  });
+}
+
+// Valor mostrado no histórico: responsável vira nome; vazio vira "Sem responsável" ou "Sem prazo".
+function valorDoHistorico(campo, valor) {
+  const nome = nomeDoCampo(campo);
+  if (valor === null || valor === undefined || valor === "" || valor === "null") {
+    if (nome === "Responsável") return "Sem responsável";
+    if (nome === "Prazo") return "Sem prazo";
+    return "-";
+  }
+  if (nome === "Responsável" && nomesUsuarios[valor]) {
+    return nomesUsuarios[valor];
+  }
+  return valor;
+}
 // Busca o histórico na API e mostra na tela
 function carregarHistorico() {
-  return DevTrack.api("/demandas/" + idDemanda + "/historico").then(function (resposta) {
+  return carregarNomesUsuarios().then(function () { return DevTrack.api("/demandas/" + idDemanda + "/historico"); }).then(function (resposta) {
     limparLista(historico, "Nenhuma atualização registrada.", resposta.total);
 
     resposta.historico.forEach(function (registro) {
-      let titulo = nomeDoCampo(registro.campo) + ": " + registro.valorNovo;
+      let titulo = nomeDoCampo(registro.campo) + ": " + valorDoHistorico(registro.campo, registro.valorNovo);
       if (registro.valorAnterior !== registro.valorNovo) {
-        titulo = nomeDoCampo(registro.campo) + ": " + registro.valorAnterior + " → " + registro.valorNovo;
+        titulo = nomeDoCampo(registro.campo) + ": " + valorDoHistorico(registro.campo, registro.valorAnterior) + " → " + valorDoHistorico(registro.campo, registro.valorNovo);
       }
 
       let texto = registro.comentario || "";
