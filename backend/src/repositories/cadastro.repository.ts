@@ -2,6 +2,7 @@
 /* ========================================================================
    Autor: Breno Rogeri Miquelino
    Arquivo: backend/src/repositories/cadastro.repository.ts
+   Alteração (Pedro Asher Cavalheri e Silva): datas de criação, atualização e histórico gravadas no horário de Brasília, igual ao PR #71.
    ======================================================================== */
 
 import oracledb from 'oracledb';
@@ -89,10 +90,10 @@ export async function criarDemanda(novaDemanda: NovaDemanda): Promise<Demanda> {
   try {
     const insercao = await conexao.execute<{ id: number[] }>(
       `INSERT INTO demandas
-         (titulo, descricao, tipo, prioridade, projeto_id, responsavel_id, prazo_finalizacao)
+         (titulo, descricao, tipo, prioridade, projeto_id, responsavel_id, prazo_finalizacao, data_criacao, data_atualizacao)
        VALUES
          (:titulo, :descricao, :tipo, :prioridade, :projetoId, :responsavelId,
-          TO_DATE(:prazoFinalizacao, 'YYYY-MM-DD'))
+          TO_DATE(:prazoFinalizacao, 'YYYY-MM-DD'), CAST(SYSTIMESTAMP AT TIME ZONE 'America/Sao_Paulo' AS TIMESTAMP), CAST(SYSTIMESTAMP AT TIME ZONE 'America/Sao_Paulo' AS TIMESTAMP))
        RETURNING id INTO :id`,
       {
         titulo: novaDemanda.titulo,
@@ -185,7 +186,7 @@ export async function atualizarDemanda(
           SET responsavel_id = :responsavelId,
               prioridade = :prioridade,
               prazo_finalizacao = TO_DATE(:prazoFinalizacao, 'YYYY-MM-DD'),
-              data_atualizacao = SYSTIMESTAMP
+              data_atualizacao = CAST(SYSTIMESTAMP AT TIME ZONE 'America/Sao_Paulo' AS TIMESTAMP)
         WHERE id = :id`,
       {
         responsavelId: atualizacao.responsavelId,
@@ -200,9 +201,9 @@ export async function atualizarDemanda(
 
       await conexao.execute(
         `INSERT INTO historico
-           (demanda_id, usuario_id, campo, valor_anterior, valor_novo)
+           (demanda_id, usuario_id, campo, valor_anterior, valor_novo, data_hora)
          VALUES
-           (:demandaId, :usuarioId, :campo, :valorAnterior, :valorNovo)`,
+           (:demandaId, :usuarioId, :campo, :valorAnterior, :valorNovo, CAST(SYSTIMESTAMP AT TIME ZONE 'America/Sao_Paulo' AS TIMESTAMP))`,
         {
           demandaId: id,
           usuarioId,

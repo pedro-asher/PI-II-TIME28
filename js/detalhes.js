@@ -1,5 +1,6 @@
 // Autor: João Vitor Iha - PI-II-TIME 28
 // Tela de Detalhes da Demanda: validações (Reunião 3) e ligação com a API (Reunião 5)
+// Alteração (Pedro Asher Cavalheri e Silva): botão Editar abre editar-demanda.html e o histórico mostra o nome do campo alterado.
 
 // Pega os elementos da página
 const form = document.getElementById("form-atualizacao");
@@ -180,15 +181,33 @@ function limparLista(lista, textoVazio, total) {
   }
 }
 
+// Nome do campo alterado, para o histórico: "prioridade" -> "Prioridade".
+// Registro sem campo informado aparece como "Status".
+function nomeDoCampo(campo) {
+  const nomes = {
+    status: "Status",
+    prioridade: "Prioridade",
+    responsavel: "Responsável",
+    responsavelId: "Responsável",
+    responsavel_id: "Responsável",
+    prazo: "Prazo",
+    prazoFinalizacao: "Prazo",
+    prazo_finalizacao: "Prazo"
+  };
+  if (!campo) {
+    return "Status";
+  }
+  return nomes[campo] || campo;
+}
 // Busca o histórico na API e mostra na tela
 function carregarHistorico() {
   return DevTrack.api("/demandas/" + idDemanda + "/historico").then(function (resposta) {
     limparLista(historico, "Nenhuma atualização registrada.", resposta.total);
 
     resposta.historico.forEach(function (registro) {
-      let titulo = "Status: " + registro.valorNovo;
+      let titulo = nomeDoCampo(registro.campo) + ": " + registro.valorNovo;
       if (registro.valorAnterior !== registro.valorNovo) {
-        titulo = "Status: " + registro.valorAnterior + " → " + registro.valorNovo;
+        titulo = nomeDoCampo(registro.campo) + ": " + registro.valorAnterior + " → " + registro.valorNovo;
       }
 
       let texto = registro.comentario || "";
@@ -427,9 +446,9 @@ document.getElementById("botao-voltar").addEventListener("click", function () {
   window.location.href = "listagem-demandas.html";
 });
 
-// Botão "Editar": vai para o cadastro levando o id da demanda
+// Botão "Editar": vai para a tela de edição levando o id da demanda
 document.getElementById("botao-editar").addEventListener("click", function () {
-  window.location.href = "cadastro.html?id=" + idDemanda;
+  window.location.href = "editar-demanda.html?id=" + idDemanda;
 });
 
 // Botão "Marcar como Concluída": já escolhe o status Concluída
